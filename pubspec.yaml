@@ -1,0 +1,45 @@
+name: wave
+description: Radio application
+
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.14.0 <4.0.0"
+  flutter: "^3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.11.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  # Linting
+  flutter_lints: ^6.0.0
+
+  # App assets (splash & launcher icons)
+  flutter_native_splash: ^2.4.8
+  flutter_launcher_icons: ^0.14.4
+
+flutter_launcher_icons:
+  android: true
+  image_path: "assets/icons/icon.png"
+  adaptive_icon_background: "#181818"
+  adaptive_icon_foreground: "assets/icons/icon.png"
+
+flutter_native_splash:
+  color: "#181818"
+  android_12:
+    color: "#181818"
+  image: "assets/icons/icon.png"
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/
+    - assets/icons/
