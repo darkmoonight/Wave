@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:wave/app/di/provider_refs.dart';
+import 'package:wave/core/di/core_providers.dart';
+import 'package:wave/core/utils/async_utils.dart';
 import 'package:wave/domain/entities/app_settings.dart';
 import 'package:wave/i18n/locale_utils.dart';
 
@@ -11,6 +12,10 @@ class SettingsSaveActions {
 
   Future<void> save(AppSettings Function(AppSettings) mutate) =>
       ref.read(settingsProvider.notifier).update(mutate);
+
+  /// Fire-and-forget [save] for sync UI callbacks; errors are surfaced.
+  void saveGuarded(AppSettings Function(AppSettings) mutate) =>
+      unawaitedGuarded(() => save(mutate), tag: 'Settings');
 
   Future<void> updateLanguage(String languageCode) async {
     final locale = appLocaleFromLanguageCode(languageCode);

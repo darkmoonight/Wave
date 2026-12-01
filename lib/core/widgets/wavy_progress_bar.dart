@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:wave/core/constants/app_constants.dart';
 
 /// Material 3 Expressive-inspired wavy linear progress / seek bar.
 class WavyProgressBar extends StatefulWidget {
@@ -35,7 +36,7 @@ class _WavyProgressBarState extends State<WavyProgressBar>
     super.initState();
     _wave = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1200),
+      duration: AppConstants.wavyProgressCycle,
     );
     if (widget.isPlaying) _wave.repeat();
   }

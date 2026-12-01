@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wave/core/constants/app_constants.dart';
-import 'package:wave/app/di/provider_refs.dart';
+import 'package:wave/core/di/core_providers.dart';
 import 'package:wave/core/utils/async_utils.dart';
 import 'package:wave/core/utils/navigation_helper.dart';
 import 'package:wave/core/widgets/list_empty.dart';
@@ -72,29 +72,36 @@ class _FmScanSheetState extends ConsumerState<_FmScanSheet> {
                 ),
               );
             }
-            return ListView.builder(
-              shrinkWrap: true,
-              itemCount: stations.length,
-              itemBuilder: (context, i) {
-                final s = stations[i];
-                return ListTile(
-                  leading: const Icon(IconsaxPlusLinear.radio),
-                  title: Text('${formatFmMhz(s.frequencyKhz)} ${'unitMhz'.tr}'),
-                  subtitle: s.name == null ? null : Text(s.name!),
-                  trailing: IconButton(
-                    tooltip: 'savePreset'.tr,
-                    icon: const Icon(IconsaxPlusLinear.save_2),
-                    onPressed: () => unawaitedGuarded(() async {
-                      await ref.read(fmRepositoryProvider).savePreset(s);
-                      ref.invalidate(fmPresetsProvider);
-                    }, tag: 'FmScan'),
-                  ),
-                  onTap: () {
-                    NavigationHelper.back(context);
-                    widget.onTune(s);
-                  },
-                );
-              },
+            return ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: stations.length * AppConstants.listTileExtent,
+              ),
+              child: ListView.builder(
+                itemExtent: AppConstants.listTileExtent,
+                itemCount: stations.length,
+                itemBuilder: (context, i) {
+                  final s = stations[i];
+                  return ListTile(
+                    leading: const Icon(IconsaxPlusLinear.radio),
+                    title: Text(
+                      '${formatFmMhz(s.frequencyKhz)} ${'unitMhz'.tr}',
+                    ),
+                    subtitle: s.name == null ? null : Text(s.name!),
+                    trailing: IconButton(
+                      tooltip: 'savePreset'.tr,
+                      icon: const Icon(IconsaxPlusLinear.save_2),
+                      onPressed: () => unawaitedGuarded(() async {
+                        await ref.read(fmRepositoryProvider).savePreset(s);
+                        ref.invalidate(fmPresetsProvider);
+                      }, tag: 'FmScan'),
+                    ),
+                    onTap: () {
+                      NavigationHelper.back(context);
+                      widget.onTune(s);
+                    },
+                  );
+                },
+              ),
             );
           },
         ),

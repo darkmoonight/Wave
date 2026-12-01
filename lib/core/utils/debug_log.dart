@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
-/// Debug-gated console logger. Never prints in release/profile.
+/// Console logger. `d`/`w` are debug-only; `e` prints in debug and persists to
+/// the local error log in release/profile.
 abstract final class Log {
   static void d(String tag, String message) {
     if (kDebugMode) debugPrint('[$tag] $message');
@@ -26,9 +28,19 @@ abstract final class Log {
     Object? error,
     StackTrace? stack,
   ]) {
-    if (!kDebugMode) return;
-    debugPrint('[$tag] ERROR $message${error != null ? ': $error' : ''}');
-    if (stack != null) debugPrint(stack.toString());
+    if (kDebugMode) {
+      debugPrint('[$tag] ERROR $message${error != null ? ': $error' : ''}');
+      if (stack != null) debugPrint(stack.toString());
+      return;
+    }
+    // Release/profile: persist to the local error log (fire-and-forget).
+    unawaited(
+      appendLocalErrorLog(
+        tag,
+        error != null ? '$message: $error' : message,
+        stack,
+      ),
+    );
   }
 }
 

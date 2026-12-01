@@ -1,11 +1,27 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wave/core/constants/app_constants.dart';
 import 'package:wave/domain/entities/scan_progress.dart';
+import 'package:wave/features/library/application/library_notifiers.dart';
 import 'package:wave/i18n/tr.dart';
 
 /// Thin progress strip shown while the library is being indexed.
-class ScanBanner extends StatelessWidget {
-  const ScanBanner({super.key, this.progress});
+///
+/// Self-contained: watches the scan state so parent screens don't rebuild on
+/// every progress tick.
+class ScanBanner extends ConsumerWidget {
+  const ScanBanner({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scan = ref.watch(scanProgressProvider);
+    if (!scan.scanning) return const SizedBox.shrink();
+    return _ScanBannerBody(progress: scan.progress);
+  }
+}
+
+class _ScanBannerBody extends StatelessWidget {
+  const _ScanBannerBody({this.progress});
 
   final ScanProgress? progress;
 

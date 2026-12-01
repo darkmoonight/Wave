@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wave/app/di/provider_refs.dart';
+import 'package:wave/core/di/core_providers.dart';
+import 'package:wave/core/platform/app_version.dart';
 import 'package:wave/core/constants/app_constants.dart';
 import 'package:wave/core/utils/navigation_helper.dart';
 import 'package:wave/core/utils/responsive_utils.dart';
@@ -19,9 +22,11 @@ class AppLicensePage extends ConsumerWidget {
   const AppLicensePage({super.key});
 
   void _showLicenseDetail(BuildContext context, PackageLicenseInfo license) {
-    NavigationHelper.showAppDialog<void>(
-      context: context,
-      child: _LicenseDetailDialog(license: license),
+    unawaited(
+      NavigationHelper.showAppDialog<void>(
+        context: context,
+        child: _LicenseDetailDialog(license: license),
+      ),
     );
   }
 
@@ -298,6 +303,8 @@ class _LicenseAppHeader extends ConsumerWidget {
                       'assets/icons/icon.png',
                       width: 64,
                       height: 64,
+                      cacheWidth: (64 * MediaQuery.devicePixelRatioOf(context))
+                          .ceil(),
                       fit: BoxFit.cover,
                     ),
                   ),

@@ -19,11 +19,11 @@ class ModalSheetDragHandle extends StatelessWidget {
         top: AppConstants.spacingM,
         bottom: AppConstants.spacingS,
       ),
-      width: 32,
-      height: 4,
+      width: AppConstants.dragHandleWidth,
+      height: AppConstants.dragHandleHeight,
       decoration: BoxDecoration(
         color: colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
-        borderRadius: BorderRadius.circular(2),
+        borderRadius: BorderRadius.circular(AppConstants.radiusTiny),
       ),
     );
   }

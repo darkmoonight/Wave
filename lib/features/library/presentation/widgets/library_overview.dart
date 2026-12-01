@@ -1,9 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wave/core/utils/async_utils.dart';
 import 'package:wave/core/audio/playback_controller.dart';
 import 'package:wave/core/constants/app_constants.dart';
-import 'package:wave/app/di/provider_refs.dart';
+import 'package:wave/core/di/core_providers.dart';
 import 'package:wave/core/network/network_error.dart';
 import 'package:wave/core/widgets/async_state_views.dart';
 import 'package:wave/core/widgets/skeletons.dart';
@@ -171,7 +172,10 @@ class _Shelf extends ConsumerWidget {
             track: shown[i],
             enableHero: false,
             isPlaying: currentKey == 'local:${shown[i].id}',
-            onTap: () => ref.read(libraryActionsProvider).playTracks(tracks, i),
+            onTap: () => unawaitedGuarded(
+              () => ref.read(libraryActionsProvider).playTracks(tracks, i),
+              tag: 'LibraryOverview',
+            ),
             onLongPress: () => showTrackActions(context, ref, shown[i]),
             onMore: () => showTrackActions(context, ref, shown[i]),
           ),

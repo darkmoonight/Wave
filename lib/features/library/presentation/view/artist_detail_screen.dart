@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wave/domain/entities/artist.dart';
 import 'package:wave/features/library/application/library_notifiers.dart';
 import 'package:wave/features/library/presentation/widgets/track_collection_screen.dart';
 import 'package:wave/i18n/display_names.dart';
@@ -13,10 +12,7 @@ class ArtistDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final artists = ref.watch(libraryArtistsProvider).asData?.value ?? const [];
-    final Artist? artist = artists
-        .where((a) => a.id.toLowerCase() == artistId.toLowerCase())
-        .firstOrNull;
+    final artist = ref.watch(artistByIdProvider(artistId)).asData?.value;
     return TrackCollectionScreen(
       title: displayArtistName(artist?.name ?? ''),
       artworkUri: artist?.artworkUri,

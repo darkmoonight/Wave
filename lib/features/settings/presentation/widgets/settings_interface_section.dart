@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wave/app/di/providers.dart';
+import 'package:wave/core/di/core_providers.dart';
 import 'package:wave/features/settings/presentation/widgets/selection_dialog.dart';
 import 'package:wave/features/settings/presentation/widgets/settings_pick.dart';
 import 'package:wave/features/settings/presentation/widgets/settings_save_actions.dart';
@@ -92,14 +92,14 @@ class SettingsInterfaceSection extends ConsumerWidget {
           title: 'playerArtworkColors',
           value: s.playerArtworkColors,
           onChanged: (v) =>
-              actions.save((s) => s.copyWith(playerArtworkColors: v)),
+              actions.saveGuarded((s) => s.copyWith(playerArtworkColors: v)),
         ),
         SettingsSwitchTile(
           leading: const Icon(IconsaxPlusLinear.blur),
           title: 'playerBlurBackground',
           value: s.playerBlurBackground,
           onChanged: (v) =>
-              actions.save((s) => s.copyWith(playerBlurBackground: v)),
+              actions.saveGuarded((s) => s.copyWith(playerBlurBackground: v)),
         ),
       ],
     );

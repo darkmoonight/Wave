@@ -5,7 +5,6 @@ import 'package:wave/core/constants/app_constants.dart';
 class ResponsiveUtils {
   static const double mobileBreakpoint = 600;
   static const double tabletBreakpoint = 1024;
-  static const double desktopBreakpoint = 1440;
 
   /// Whether the current width is below the mobile breakpoint.
   static bool isMobile(BuildContext context) =>
@@ -43,11 +42,5 @@ class ResponsiveUtils {
     if (isMobile(context)) return baseFontSize;
     if (isTablet(context)) return baseFontSize * 1.1;
     return baseFontSize * 1.2;
-  }
-
-  /// Caps content width on desktop; otherwise returns unbounded width.
-  static double getMaxContentWidth(BuildContext context) {
-    if (isDesktop(context)) return 1200;
-    return double.infinity;
   }
 }

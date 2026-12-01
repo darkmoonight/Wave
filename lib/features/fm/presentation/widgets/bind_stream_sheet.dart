@@ -1,11 +1,13 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wave/core/constants/app_constants.dart';
-import 'package:wave/app/di/provider_refs.dart';
+import 'package:wave/core/di/core_providers.dart';
 import 'package:wave/core/network/network_error.dart';
+import 'package:wave/core/utils/async_utils.dart';
 import 'package:wave/core/utils/navigation_helper.dart';
 import 'package:wave/core/widgets/list_empty.dart';
 import 'package:wave/core/widgets/search_field.dart';
@@ -90,8 +92,9 @@ class _BindStreamSheetState extends ConsumerState<BindStreamSheet> {
       streamUrl: station.url,
     );
     await ref.read(fmRepositoryProvider).savePreset(bound);
+    if (!mounted) return;
     ref.invalidate(fmPresetsProvider);
-    if (mounted) NavigationHelper.back(context, result: bound);
+    NavigationHelper.back(context, result: bound);
   }
 
   @override
@@ -119,7 +122,7 @@ class _BindStreamSheetState extends ConsumerState<BindStreamSheet> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${'bindStream'.tr} · ${formatFmMhz(widget.frequencyKhz)} ${'unitMhz'.tr}',
+                      t.bind_stream_at(mhz: formatFmMhz(widget.frequencyKhz)),
                       style: Theme.of(context).textTheme.titleMedium
                           ?.copyWith(fontWeight: FontWeight.w700),
                     ),
@@ -175,13 +178,25 @@ class _BindStreamSheetState extends ConsumerState<BindStreamSheet> {
                         ),
                       );
                     }
-                    return ListView.builder(
-                      shrinkWrap: true,
-                      itemCount: stations.length,
-                      itemBuilder: (context, i) => StationTile(
-                        station: stations[i],
-                        enableHero: false,
-                        onTap: () => _bind(stations[i]),
+                    final maxHeight = MediaQuery.sizeOf(context).height * 0.5;
+                    return ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: math.min(
+                          stations.length * AppConstants.listTileExtent,
+                          maxHeight,
+                        ),
+                      ),
+                      child: ListView.builder(
+                        itemExtent: AppConstants.listTileExtent,
+                        itemCount: stations.length,
+                        itemBuilder: (context, i) => StationTile(
+                          station: stations[i],
+                          enableHero: false,
+                          onTap: () => unawaitedGuarded(
+                            () => _bind(stations[i]),
+                            tag: 'BindStream',
+                          ),
+                        ),
                       ),
                     );
                   },

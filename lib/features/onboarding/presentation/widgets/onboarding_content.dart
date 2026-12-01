@@ -22,6 +22,10 @@ class OnboardingContent extends StatelessWidget {
           child: Image.asset(
             data.image,
             height: isMobile ? 240 : 320,
+            cacheWidth:
+                ((isMobile ? 240 : 320) *
+                        MediaQuery.devicePixelRatioOf(context))
+                    .ceil(),
             fit: BoxFit.contain,
           ),
         ),

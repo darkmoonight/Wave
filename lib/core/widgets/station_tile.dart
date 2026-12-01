@@ -42,7 +42,7 @@ class StationTile extends StatelessWidget {
       if (station.codec != null && station.codec!.isNotEmpty) station.codec!,
       if (station.bitrate != null && station.bitrate! > 0)
         '${station.bitrate} ${'unitKbps'.tr}',
-    ].join(' · ');
+    ].join(t.meta_separator);
 
     return ListTile(
       onTap: onTap,
@@ -83,7 +83,7 @@ class StationTile extends StatelessWidget {
           if (station.country != null && station.country!.isNotEmpty)
             station.country!,
           if (meta.isNotEmpty) meta,
-        ].join(' · '),
+        ].join(t.meta_separator),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),

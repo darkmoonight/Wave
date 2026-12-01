@@ -1,12 +1,10 @@
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wave/core/utils/debug_log.dart';
 
 /// Cached Android device capabilities used for theme and layout decisions.
 class DeviceFeature {
-  DeviceFeature._internal();
-
-  static final DeviceFeature _singleton = DeviceFeature._internal();
-  factory DeviceFeature() => _singleton;
+  DeviceFeature();
 
   final _deviceInfoPlugin = DeviceInfoPlugin();
   AndroidDeviceInfo? _androidDeviceInfo;
@@ -27,3 +25,8 @@ class DeviceFeature {
   /// Whether transparent navigation bars are supported on this device.
   bool isEdgeToEdgeAvailable() => _isEdgeToEdgeAvailableCache ?? false;
 }
+
+/// Device capabilities probed at startup; overridden in `ProviderScope`.
+final deviceFeatureProvider = Provider<DeviceFeature>((ref) {
+  throw UnimplementedError('deviceFeatureProvider must be overridden');
+});

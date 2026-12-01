@@ -5,13 +5,14 @@ import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:http/http.dart' as http;
 import 'package:wave/core/constants/app_constants.dart';
 import 'package:wave/core/network/resilient_http.dart';
+import 'package:wave/core/utils/debug_log.dart';
 
 /// Cache that only stores responses whose payload looks like a real image.
 ///
 /// Radio favicons and CDNs often return HTML/JSON/SVG error bodies with a 200
 /// (or a 403 HTML page). Feeding those bytes to Android's ImageDecoder yields
 /// `Failed to create image decoder with message 'unimplemented'`.
-final CacheManager waveArtworkCache = CacheManager(
+CacheManager createWaveArtworkCache() => CacheManager(
   Config(
     'waveArtworkCache',
     stalePeriod: const Duration(days: 14),
@@ -65,7 +66,8 @@ class ValidatingImageFileService extends FileService {
           headers: headers,
         );
         if (secure is! _RejectedImageResponse) return secure;
-      } catch (_) {
+      } catch (e) {
+        Log.w('ImageCache', 'https upgrade failed for $uri', e);
         // Fall through to the plain-http attempt.
       }
     }

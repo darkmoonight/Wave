@@ -139,27 +139,29 @@ Future<T> _firstSuccess<T>(Iterable<Future<T>> futures) {
   StackTrace? lastStack;
 
   for (final future in list) {
-    future.then(
-      (value) {
-        if (!completer.isCompleted) completer.complete(value);
-      },
-      onError: (Object error, StackTrace stack) {
-        if (error is _AbortHostRace) {
-          if (!completer.isCompleted) {
-            completer.completeError(error, stack);
+    unawaited(
+      future.then(
+        (value) {
+          if (!completer.isCompleted) completer.complete(value);
+        },
+        onError: (Object error, StackTrace stack) {
+          if (error is _AbortHostRace) {
+            if (!completer.isCompleted) {
+              completer.completeError(error, stack);
+            }
+            return;
           }
-          return;
-        }
-        lastError = error;
-        lastStack = stack;
-        remaining--;
-        if (remaining == 0 && !completer.isCompleted) {
-          completer.completeError(
-            lastError ?? StateError('All hosts failed'),
-            lastStack,
-          );
-        }
-      },
+          lastError = error;
+          lastStack = stack;
+          remaining--;
+          if (remaining == 0 && !completer.isCompleted) {
+            completer.completeError(
+              lastError ?? StateError('All hosts failed'),
+              lastStack,
+            );
+          }
+        },
+      ),
     );
   }
 

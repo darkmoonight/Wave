@@ -256,6 +256,11 @@
   "stepDown": "Шаг вниз",
   "timesPlayed": "×$count",
   "versionShort": "v$version",
+  "queueCount": "Очередь ($count)",
+  "minutesValue": "$m мин",
+  "timeRemainingValue": "Осталось: $time",
+  "bindStreamAt": "Привязка потока · $mhz МГц",
+  "metaSeparator": " · ",
   "tracksCount(plural, param=count)": {
     "zero": "$count треков",
     "one": "$count трек",

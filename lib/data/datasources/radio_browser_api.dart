@@ -10,7 +10,7 @@ import 'package:wave/data/models/radio_browser_api.dart';
 
 /// Client for https://www.radio-browser.info API.
 class RadioBrowserApi {
-  RadioBrowserApi({Dio? dio}) : _dio = dio ?? Dio() {
+  RadioBrowserApi({required this._dio}) {
     HostRacePolicy.applyTo(_dio);
   }
 
@@ -79,9 +79,6 @@ class RadioBrowserApi {
 
   Future<List<RadioStationDto>> topClick({int limit = 50}) =>
       _stations('/json/stations/topclick/$limit');
-
-  Future<List<RadioStationDto>> topVote({int limit = 50}) =>
-      _stations('/json/stations/topvote/$limit');
 
   Future<List<RadioStationDto>> search({
     String? name,

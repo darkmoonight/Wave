@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wave/core/utils/async_utils.dart';
 import 'package:wave/core/audio/playback_controller.dart';
 import 'package:wave/core/audio/playback_engine.dart';
 import 'package:wave/core/constants/app_constants.dart';
@@ -37,15 +38,17 @@ class PlayerControls extends ConsumerWidget {
         ),
         IconButton(
           tooltip: 'previous'.tr,
-          iconSize: 36,
-          onPressed: controller.skipPrevious,
+          iconSize: AppConstants.playerControlIcon,
+          onPressed: () =>
+              unawaitedGuarded(controller.skipPrevious, tag: 'PlayerControls'),
           icon: const Icon(IconsaxPlusBold.previous),
         ),
         const MorphingPlayButton(),
         IconButton(
           tooltip: 'next'.tr,
-          iconSize: 36,
-          onPressed: controller.skipNext,
+          iconSize: AppConstants.playerControlIcon,
+          onPressed: () =>
+              unawaitedGuarded(controller.skipNext, tag: 'PlayerControls'),
           icon: const Icon(IconsaxPlusBold.next),
         ),
         IconButton(
@@ -106,7 +109,10 @@ class MorphingPlayButton extends ConsumerWidget {
             tooltip: playing ? 'pause'.tr : 'play'.tr,
             iconSize: size * 0.45,
             color: colorScheme.onPrimary,
-            onPressed: ref.read(playbackControllerProvider.notifier).playPause,
+            onPressed: () => unawaitedGuarded(
+              ref.read(playbackControllerProvider.notifier).playPause,
+              tag: 'PlayerControls',
+            ),
             icon: AnimatedSwitcher(
               duration: AppConstants.shortAnimation,
               child: Icon(

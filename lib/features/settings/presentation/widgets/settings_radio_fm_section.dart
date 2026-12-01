@@ -2,7 +2,7 @@ import 'package:wave/core/constants/app_constants.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wave/app/di/provider_refs.dart';
+import 'package:wave/core/di/core_providers.dart';
 import 'package:wave/core/network/network_error.dart';
 import 'package:wave/core/utils/show_snack_bar.dart';
 import 'package:wave/core/widgets/station_tile.dart';
@@ -18,13 +18,6 @@ import 'package:wave/i18n/tr.dart';
 
 class SettingsRadioFmSection extends ConsumerWidget {
   const SettingsRadioFmSection({super.key});
-
-  static const _bitrates = [0, 64, 96, 128, 192, 256];
-  static const _codecs = ['', 'mp3', 'aac', 'ogg', 'flac'];
-  static const _steps = [50, 100, 200];
-
-  static String _region(String id) =>
-      'fmRegion${id[0].toUpperCase()}${id.substring(1)}'.tr;
 
   Future<void> _pickCountry(BuildContext context, WidgetRef ref) async {
     final current = ref.read(settingsProvider).radioCountryCode ?? '';
@@ -77,7 +70,6 @@ class SettingsRadioFmSection extends ConsumerWidget {
       ),
     );
     final actions = SettingsSaveActions(ref);
-    final regions = FmBand.all.map((b) => b.id).toList();
 
     return SettingsSection(
       title: 'radioAndFm',
@@ -94,84 +86,24 @@ class SettingsRadioFmSection extends ConsumerWidget {
           title: 'hideBrokenStations',
           value: s.hideBrokenStations,
           onChanged: (v) =>
-              actions.save((s) => s.copyWith(hideBrokenStations: v)),
+              actions.saveGuarded((s) => s.copyWith(hideBrokenStations: v)),
         ),
-        SettingsTile(
-          leading: const Icon(IconsaxPlusLinear.chart),
-          title: 'minBitrate',
-          value: s.minBitrate == 0
-              ? 'off'.tr
-              : '${s.minBitrate} ${'unitKbps'.tr}',
-          onTap: () => pickSetting<int>(
-            context,
-            ref,
-            title: 'minBitrate'.tr,
-            icon: IconsaxPlusLinear.chart,
-            items: _bitrates,
-            current: _bitrates.contains(s.minBitrate) ? s.minBitrate : 0,
-            label: (v) => v == 0 ? 'off'.tr : '$v ${'unitKbps'.tr}',
-            apply: (s, v) => s.copyWith(minBitrate: v),
-          ),
-        ),
-        SettingsTile(
-          leading: const Icon(IconsaxPlusLinear.musicnote),
-          title: 'codecFilter',
-          value: s.codecFilter.isEmpty ? 'any'.tr : s.codecFilter.toUpperCase(),
-          onTap: () => pickSetting<String>(
-            context,
-            ref,
-            title: 'codecFilter'.tr,
-            icon: IconsaxPlusLinear.musicnote,
-            items: _codecs,
-            current: _codecs.contains(s.codecFilter) ? s.codecFilter : '',
-            label: (v) => v.isEmpty ? 'any'.tr : v.toUpperCase(),
-            apply: (s, v) => s.copyWith(codecFilter: v),
-          ),
-        ),
-        SettingsTile(
-          leading: const Icon(IconsaxPlusLinear.location),
-          title: 'fmRegion',
-          value: _region(FmBand.byId(s.fmRegion).id),
-          onTap: () => pickSetting<String>(
-            context,
-            ref,
-            title: 'fmRegion'.tr,
-            icon: IconsaxPlusLinear.location,
-            items: regions,
-            current: FmBand.byId(s.fmRegion).id,
-            label: _region,
-            apply: (s, v) => s.copyWith(
-              fmRegion: v,
-              fmStepKhz: FmBand.byId(v).defaultStepKhz,
-            ),
-          ),
-        ),
-        SettingsTile(
-          leading: const Icon(IconsaxPlusLinear.ruler),
-          title: 'fmStep',
-          value: '${s.fmStepKhz} ${'unitKhz'.tr}',
-          onTap: () => pickSetting<int>(
-            context,
-            ref,
-            title: 'fmStep'.tr,
-            icon: IconsaxPlusLinear.ruler,
-            items: _steps,
-            current: _steps.contains(s.fmStepKhz) ? s.fmStepKhz : 100,
-            label: (v) => '$v ${'unitKhz'.tr}',
-            apply: (s, v) => s.copyWith(fmStepKhz: v),
-          ),
-        ),
+        _MinBitrateTile(minBitrate: s.minBitrate),
+        _CodecFilterTile(codecFilter: s.codecFilter),
+        _FmRegionTile(fmRegion: s.fmRegion),
+        _FmStepTile(fmStepKhz: s.fmStepKhz),
         SettingsSwitchTile(
           leading: const Icon(IconsaxPlusLinear.text_block),
           title: 'fmRds',
           value: s.fmRds,
-          onChanged: (v) => actions.save((s) => s.copyWith(fmRds: v)),
+          onChanged: (v) => actions.saveGuarded((s) => s.copyWith(fmRds: v)),
         ),
         SettingsSwitchTile(
           leading: const Icon(IconsaxPlusLinear.wifi_square),
           title: 'meteredWarning',
           value: s.meteredWarning,
-          onChanged: (v) => actions.save((s) => s.copyWith(meteredWarning: v)),
+          onChanged: (v) =>
+              actions.saveGuarded((s) => s.copyWith(meteredWarning: v)),
         ),
         SettingsTile(
           leading: const Icon(IconsaxPlusLinear.add_circle),
@@ -179,6 +111,117 @@ class SettingsRadioFmSection extends ConsumerWidget {
           onTap: () => showAddCustomStationDialog(context),
         ),
       ],
+    );
+  }
+}
+
+class _MinBitrateTile extends ConsumerWidget {
+  const _MinBitrateTile({required this.minBitrate});
+
+  static const _bitrates = [0, 64, 96, 128, 192, 256];
+
+  final int minBitrate;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return SettingsTile(
+      leading: const Icon(IconsaxPlusLinear.chart),
+      title: 'minBitrate',
+      value: minBitrate == 0 ? 'off'.tr : '$minBitrate ${'unitKbps'.tr}',
+      onTap: () => pickSetting<int>(
+        context,
+        ref,
+        title: 'minBitrate'.tr,
+        icon: IconsaxPlusLinear.chart,
+        items: _bitrates,
+        current: _bitrates.contains(minBitrate) ? minBitrate : 0,
+        label: (v) => v == 0 ? 'off'.tr : '$v ${'unitKbps'.tr}',
+        apply: (s, v) => s.copyWith(minBitrate: v),
+      ),
+    );
+  }
+}
+
+class _CodecFilterTile extends ConsumerWidget {
+  const _CodecFilterTile({required this.codecFilter});
+
+  static const _codecs = ['', 'mp3', 'aac', 'ogg', 'flac'];
+
+  final String codecFilter;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return SettingsTile(
+      leading: const Icon(IconsaxPlusLinear.musicnote),
+      title: 'codecFilter',
+      value: codecFilter.isEmpty ? 'any'.tr : codecFilter.toUpperCase(),
+      onTap: () => pickSetting<String>(
+        context,
+        ref,
+        title: 'codecFilter'.tr,
+        icon: IconsaxPlusLinear.musicnote,
+        items: _codecs,
+        current: _codecs.contains(codecFilter) ? codecFilter : '',
+        label: (v) => v.isEmpty ? 'any'.tr : v.toUpperCase(),
+        apply: (s, v) => s.copyWith(codecFilter: v),
+      ),
+    );
+  }
+}
+
+class _FmRegionTile extends ConsumerWidget {
+  const _FmRegionTile({required this.fmRegion});
+
+  final String fmRegion;
+
+  static String _region(String id) =>
+      'fmRegion${id[0].toUpperCase()}${id.substring(1)}'.tr;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final regions = FmBand.all.map((b) => b.id).toList();
+    return SettingsTile(
+      leading: const Icon(IconsaxPlusLinear.location),
+      title: 'fmRegion',
+      value: _region(FmBand.byId(fmRegion).id),
+      onTap: () => pickSetting<String>(
+        context,
+        ref,
+        title: 'fmRegion'.tr,
+        icon: IconsaxPlusLinear.location,
+        items: regions,
+        current: FmBand.byId(fmRegion).id,
+        label: _region,
+        apply: (s, v) =>
+            s.copyWith(fmRegion: v, fmStepKhz: FmBand.byId(v).defaultStepKhz),
+      ),
+    );
+  }
+}
+
+class _FmStepTile extends ConsumerWidget {
+  const _FmStepTile({required this.fmStepKhz});
+
+  static const _steps = [50, 100, 200];
+
+  final int fmStepKhz;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return SettingsTile(
+      leading: const Icon(IconsaxPlusLinear.ruler),
+      title: 'fmStep',
+      value: '$fmStepKhz ${'unitKhz'.tr}',
+      onTap: () => pickSetting<int>(
+        context,
+        ref,
+        title: 'fmStep'.tr,
+        icon: IconsaxPlusLinear.ruler,
+        items: _steps,
+        current: _steps.contains(fmStepKhz) ? fmStepKhz : 100,
+        label: (v) => '$v ${'unitKhz'.tr}',
+        apply: (s, v) => s.copyWith(fmStepKhz: v),
+      ),
     );
   }
 }

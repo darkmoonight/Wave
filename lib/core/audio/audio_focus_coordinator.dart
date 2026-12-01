@@ -74,9 +74,9 @@ class AudioFocusCoordinator {
 
   void dispose() {
     _disposed = true;
-    _noisySub?.cancel();
-    _interruptionSub?.cancel();
-    _devicesSub?.cancel();
+    unawaited(_noisySub?.cancel());
+    unawaited(_interruptionSub?.cancel());
+    unawaited(_devicesSub?.cancel());
   }
 
   void _onInterruption(AudioInterruptionEvent event) {

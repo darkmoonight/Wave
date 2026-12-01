@@ -29,3 +29,10 @@ PageRouteBuilder<T> slideRoute<T>({
         slideTransition(animation: animation, begin: begin, child: child),
   );
 }
+
+extension RouteTransitionsNavigation on BuildContext {
+  /// Pushes a secondary [page] with a horizontal slide.
+  Future<T?> pushRouteSide<T>(Widget page) =>
+      Navigator.of(this)
+          .push<T>(slideRoute<T>(child: page, begin: const Offset(1, 0)));
+}

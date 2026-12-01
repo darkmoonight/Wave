@@ -39,6 +39,10 @@ class OnboardingSetupSlide extends StatelessWidget {
           Image.asset(
             data.image,
             height: isMobile ? 140 : 180,
+            cacheWidth:
+                ((isMobile ? 140 : 180) *
+                        MediaQuery.devicePixelRatioOf(context))
+                    .ceil(),
             fit: BoxFit.contain,
           ),
           SizedBox(height: padding * 2),

@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wave/core/constants/app_constants.dart';
-import 'package:wave/app/di/provider_refs.dart';
+import 'package:wave/core/di/core_providers.dart';
 import 'package:wave/core/network/network_error.dart';
 import 'package:wave/core/theme/theme_text.dart';
 import 'package:wave/core/utils/async_utils.dart';
@@ -28,8 +28,9 @@ class HistoryScreen extends ConsumerWidget {
       title: 'clearHistory'.tr,
       message: 'clearHistoryMessage'.tr,
     );
-    if (!ok) return;
+    if (!ok || !context.mounted) return;
     await ref.read(historyRepositoryProvider).clear();
+    if (!context.mounted) return;
     ref.invalidate(historyProvider);
   }
 
@@ -49,7 +50,8 @@ class HistoryScreen extends ConsumerWidget {
           IconButton(
             tooltip: 'clearHistory'.tr,
             icon: const Icon(IconsaxPlusLinear.trash),
-            onPressed: () => _clear(context, ref),
+            onPressed: () =>
+                unawaitedGuarded(() => _clear(context, ref), tag: 'History'),
           ),
         ],
       ),
@@ -93,6 +95,7 @@ class _HistoryList extends ConsumerWidget {
             trailing: trailing,
             onTap: () => unawaitedGuarded(() async {
               final ok = await ref.read(historyPlayerProvider)(row);
+              if (!context.mounted) return;
               if (!ok) showSnackBar('cannotReplay'.tr, isInfo: true);
             }, tag: 'History'),
           ),

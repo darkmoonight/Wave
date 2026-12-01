@@ -1,13 +1,15 @@
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wave/core/constants/app_constants.dart';
+import 'package:wave/core/network/network_providers.dart';
 import 'package:wave/core/network/validating_image_cache.dart';
 
 /// Artwork that supports file, network, and gradient placeholders.
-class ArtworkImage extends StatelessWidget {
+class ArtworkImage extends ConsumerWidget {
   const ArtworkImage({
     super.key,
     this.uri,
@@ -28,7 +30,7 @@ class ArtworkImage extends StatelessWidget {
   final BoxFit fit;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final radius = borderRadius ?? AppConstants.artworkRadius;
     final child = ClipRRect(
       borderRadius: BorderRadius.circular(radius),
@@ -36,13 +38,15 @@ class ArtworkImage extends StatelessWidget {
           ? SizedBox(
               width: size,
               height: size,
-              child: _buildImage(context, size),
+              child: _buildImage(context, ref, size),
             )
           : LayoutBuilder(
               builder: (context, constraints) {
                 final side = constraints.biggest.shortestSide;
                 final resolved = side.isFinite && side > 0 ? side : 48.0;
-                return SizedBox.expand(child: _buildImage(context, resolved));
+                return SizedBox.expand(
+                  child: _buildImage(context, ref, resolved),
+                );
               },
             ),
     );
@@ -50,7 +54,7 @@ class ArtworkImage extends StatelessWidget {
     return Hero(tag: heroTag!, child: child);
   }
 
-  Widget _buildImage(BuildContext context, double resolvedSize) {
+  Widget _buildImage(BuildContext context, WidgetRef ref, double resolvedSize) {
     final u = uri;
     if (u == null) return _placeholder(context, resolvedSize);
 
@@ -71,9 +75,8 @@ class ArtworkImage extends StatelessWidget {
         imageUrl: u.toString(),
         fit: fit,
         useOldImageOnUrlChange: true,
-        cacheManager: waveArtworkCache,
+        cacheManager: ref.watch(artworkCacheProvider),
         memCacheWidth: px,
-        memCacheHeight: px,
         httpHeaders: const {
           'User-Agent': AppConstants.userAgent,
           'Accept': 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',

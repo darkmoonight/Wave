@@ -4,8 +4,7 @@ import 'package:wave/domain/entities/track.dart';
 import 'package:wave/domain/repositories/music_catalog_repository.dart';
 
 class MusicProviderRegistry implements MusicCatalogRepository {
-  MusicProviderRegistry({List<MusicProvider>? providers})
-    : _providers = providers ?? [AudiusProvider()];
+  MusicProviderRegistry({required this._providers});
 
   final List<MusicProvider> _providers;
 

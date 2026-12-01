@@ -256,6 +256,11 @@
   "stepDown": "Step down",
   "timesPlayed": "×$count",
   "versionShort": "v$version",
+  "queueCount": "Queue ($count)",
+  "minutesValue": "$m min",
+  "timeRemainingValue": "Time remaining: $time",
+  "bindStreamAt": "Bind stream · $mhz MHz",
+  "metaSeparator": " · ",
   "tracksCount(plural, param=count)": {
     "one": "$count track",
     "other": "$count tracks"

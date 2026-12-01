@@ -7,6 +7,11 @@ class AppConstants {
   static const Duration animationDuration = Duration(milliseconds: 300);
   static const Duration shortAnimation = Duration(milliseconds: 150);
   static const Duration longAnimation = Duration(milliseconds: 250);
+  static const Duration emptyStateAnimation = Duration(milliseconds: 600);
+  static const Duration equalizerAnimation = Duration(milliseconds: 700);
+  static const Duration wavyProgressCycle = Duration(milliseconds: 1200);
+  static const Duration nowPlayingFade = Duration(milliseconds: 500);
+  static const Duration snackbarDisplayDuration = Duration(milliseconds: 2500);
 
   // --- Size & shape ---
 
@@ -37,6 +42,10 @@ class AppConstants {
   static const double sheetMinHeight = 200;
   static const double liveBadgeHeight = 52;
   static const double fmDialKnob = 72;
+  static const double fmDialKnobIconSize = 34;
+  static const double fmDialKnobRadiusPlaying = 22;
+  static const double fmDialSeekIconSize = 28;
+  static const double fmDialRdsLetterSpacing = 2;
   static const double fontSizeEmojiFlag = 24;
 
   // --- Elevation ---
@@ -60,6 +69,26 @@ class AppConstants {
   // --- Border width ---
 
   static const double borderWidthThin = 1.0;
+  static const double borderWidthThick = 2.0;
+
+  // --- Drag handle ---
+
+  static const double dragHandleWidth = 32;
+  static const double dragHandleHeight = 4;
+  static const double radiusTiny = 2;
+
+  // --- Typography & misc sizes ---
+
+  static const double fontSizeCaption = 12;
+  static const double fontSizeBody = 14;
+  static const double fontSizeSnackbarMessage = 15;
+  static const double listTileExtent = 72;
+  static const double playerControlIcon = 36;
+  static const double borderRadiusChip = 15;
+  static const double snackbarShadowBlur = 16;
+  static const double listEmptyMaxWidthMobile = 300;
+  static const double listEmptyMaxWidthWide = 360;
+  static const double equalizerBarWidth = 2.5;
 
   // --- Input debounce ---
 
@@ -75,8 +104,6 @@ class AppConstants {
   static const double artworkSizeXS = 44.0;
   static const double artworkSizeS = 48.0;
   static const double artworkSizeM = 52.0;
-  static const double artworkSizeL = 72.0;
-  static const double artworkSizeXL = 160.0;
 
   static const double progressHeight = 14.0;
   static const double blurSigma = 40.0;

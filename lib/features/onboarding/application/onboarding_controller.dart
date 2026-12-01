@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:wave/app/di/provider_refs.dart';
+import 'package:wave/core/di/core_providers.dart';
 import 'package:wave/core/platform/permission_service.dart';
 import 'package:wave/core/settings/settings_persistence.dart';
 import 'package:wave/features/library/application/library_notifiers.dart';

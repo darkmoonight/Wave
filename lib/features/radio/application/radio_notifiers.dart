@@ -2,7 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wave/core/audio/playback_controller.dart';
-import 'package:wave/app/di/provider_refs.dart';
+import 'package:wave/core/di/core_providers.dart';
 import 'package:wave/core/utils/riverpod_cache.dart';
 import 'package:wave/domain/entities/playable_source.dart';
 import 'package:wave/domain/entities/radio_country.dart';
@@ -26,19 +26,28 @@ final radioNearbyProvider = FutureProvider<List<RadioStation>>((ref) {
   return repo.byCountry(code);
 });
 
-final radioCountriesProvider = FutureProvider<List<RadioCountry>>((ref) async {
+final radioCountriesProvider = FutureProvider.autoDispose<List<RadioCountry>>((
+  ref,
+) async {
+  ref.cacheFor(const Duration(seconds: 60));
   final list = await ref.watch(radioRepositoryProvider).countries();
   return list.where((c) => c.name.isNotEmpty).toList()
     ..sort((a, b) => b.stationCount.compareTo(a.stationCount));
 });
 
-final radioLanguagesProvider = FutureProvider<List<RadioLanguage>>((ref) async {
+final radioLanguagesProvider = FutureProvider.autoDispose<List<RadioLanguage>>((
+  ref,
+) async {
+  ref.cacheFor(const Duration(seconds: 60));
   final list = await ref.watch(radioRepositoryProvider).languages();
   return list.where((l) => l.name.isNotEmpty).toList()
     ..sort((a, b) => b.stationCount.compareTo(a.stationCount));
 });
 
-final radioTagsProvider = FutureProvider<List<RadioTag>>((ref) async {
+final radioTagsProvider = FutureProvider.autoDispose<List<RadioTag>>((
+  ref,
+) async {
+  ref.cacheFor(const Duration(seconds: 60));
   final list = await ref.watch(radioRepositoryProvider).tags();
   return list.where((t) => t.name.isNotEmpty).toList()
     ..sort((a, b) => b.stationCount.compareTo(a.stationCount));
@@ -113,12 +122,6 @@ class RadioActions {
       await repo.addFavorite(station);
     }
     _ref.invalidate(radioFavoritesProvider);
-  }
-
-  /// Refreshes every radio list that may have changed after a mutation.
-  void invalidateLocal() {
-    _ref.invalidate(radioFavoritesProvider);
-    _ref.invalidate(radioHistoryProvider);
   }
 }
 

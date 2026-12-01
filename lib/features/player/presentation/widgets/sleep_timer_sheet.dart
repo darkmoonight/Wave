@@ -64,7 +64,7 @@ class SleepTimerSheet extends ConsumerWidget {
                 for (final m in _minutes)
                   ActionChip(
                     avatar: const Icon(IconsaxPlusLinear.timer_1, size: 18),
-                    label: Text('$m ${'minutesShort'.tr}'),
+                    label: Text(t.minutes_value(m: m)),
                     onPressed: () {
                       controller.setSleepTimer(Duration(minutes: m));
                       NavigationHelper.back(context);
@@ -138,7 +138,7 @@ class _CountdownState extends State<_Countdown> {
   @override
   Widget build(BuildContext context) {
     return Text(
-      '${'timeRemaining'.tr}: ${formatDuration(_left)}',
+      t.time_remaining_value(time: formatDuration(_left)),
       style: TextStyle(color: Theme.of(context).colorScheme.primary),
     );
   }

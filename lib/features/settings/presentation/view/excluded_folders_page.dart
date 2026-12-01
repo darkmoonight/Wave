@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wave/core/constants/app_constants.dart';
-import 'package:wave/app/di/provider_refs.dart';
+import 'package:wave/core/di/core_providers.dart';
 import 'package:wave/core/utils/async_utils.dart';
 import 'package:wave/core/widgets/confirmation_dialog.dart';
 import 'package:wave/core/widgets/list_empty.dart';
@@ -45,7 +45,6 @@ class ExcludedFoldersPage extends ConsumerWidget {
     final folders = ref.watch(
       settingsProvider.select((s) => s.excludedFolders),
     );
-    final scan = ref.watch(scanProgressProvider);
 
     return Scaffold(
       appBar: SettingsSecondaryAppBar(title: 'excludedFolders'.tr),
@@ -57,7 +56,7 @@ class ExcludedFoldersPage extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            if (scan.scanning) ScanBanner(progress: scan.progress),
+            const ScanBanner(),
             Expanded(
               child: folders.isEmpty
                   ? ListEmpty(

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,7 +25,7 @@ class _MaterialUiDynamicColorBuilderState
   @override
   void initState() {
     super.initState();
-    _loadDynamicSchemes();
+    unawaited(_loadDynamicSchemes());
   }
 
   Future<void> _loadDynamicSchemes() async {

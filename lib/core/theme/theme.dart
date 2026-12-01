@@ -5,8 +5,8 @@ import 'package:wave/core/constants/app_constants.dart';
 import 'package:wave/core/theme/app_font.dart';
 import 'package:wave/core/theme/color_palette.dart';
 
-final ThemeData baseLight = ThemeData.light(useMaterial3: true);
-final ThemeData baseDark = ThemeData.dark(useMaterial3: true);
+final ThemeData baseLight = ThemeData.light();
+final ThemeData baseDark = ThemeData.dark();
 
 const _noSplashFactory = NoSplash.splashFactory;
 const _transparentOverlay = WidgetStatePropertyAll<Color>(Colors.transparent);
@@ -152,7 +152,9 @@ ChipThemeData _buildChipTheme(Color? color, ColorScheme? colorScheme) =>
       surfaceTintColor: color == oledColor
           ? Colors.transparent
           : colorScheme?.surfaceTint,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppConstants.borderRadiusChip),
+      ),
       shadowColor: Colors.transparent,
     );
 
@@ -188,22 +190,32 @@ NavigationBarThemeData _buildNavigationBarTheme(
       : colorScheme?.surfaceTint,
   overlayColor: _transparentOverlay,
   labelTextStyle: WidgetStateProperty.all(
-    const TextStyle(overflow: TextOverflow.ellipsis, fontSize: 12),
+    const TextStyle(
+      overflow: TextOverflow.ellipsis,
+      fontSize: AppConstants.fontSizeCaption,
+    ),
   ),
 );
 
 InputDecorationTheme _buildInputDecorationTheme(ThemeData baseTheme) =>
     InputDecorationTheme(
       labelStyle: WidgetStateTextStyle.resolveWith(
-        (Set<WidgetState> states) => const TextStyle(fontSize: 14),
+        (Set<WidgetState> states) =>
+            const TextStyle(fontSize: AppConstants.fontSizeBody),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppConstants.borderRadiusXLarge),
-        borderSide: BorderSide(color: baseTheme.disabledColor),
+        borderSide: BorderSide(
+          color: baseTheme.disabledColor,
+          width: AppConstants.borderWidthThick,
+        ),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppConstants.borderRadiusXLarge),
-        borderSide: BorderSide(color: baseTheme.disabledColor),
+        borderSide: BorderSide(
+          color: baseTheme.disabledColor,
+          width: AppConstants.borderWidthThin,
+        ),
       ),
     );
 

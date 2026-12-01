@@ -1,5 +1,6 @@
 import 'package:isar_community/isar.dart';
 import 'package:wave/data/datasources/local_media_scanner.dart';
+import 'package:wave/data/repositories/library_scan_service.dart';
 import 'package:wave/data/mappers/domain_mapper.dart';
 import 'package:wave/data/models/db.dart';
 import 'package:wave/domain/entities/album.dart';
@@ -13,14 +14,13 @@ import 'package:wave/domain/repositories/library_repository.dart';
 import 'package:wave/domain/entities/unknown_labels.dart';
 
 class IsarLibraryRepository implements LibraryRepository {
-  IsarLibraryRepository(this._isar, {required this._scanner});
+  IsarLibraryRepository(this._isar, {required LocalMediaScanner scanner})
+    : _scanService = LibraryScanService(_isar, scanner);
 
   final Isar _isar;
-  final LocalMediaScanner _scanner;
+  final LibraryScanService _scanService;
 
-  Stream<ScanProgress>? _activeScan;
-
-  Stream<ScanProgress>? get activeScan => _activeScan;
+  Stream<ScanProgress>? get activeScan => _scanService.activeScan;
 
   @override
   Future<List<Track>> getTracks() async {
@@ -106,6 +106,20 @@ class IsarLibraryRepository implements LibraryRepository {
     final rows = await _isar.playlistDbs.where().findAll();
     return rows.map(DomainMapper.playlistToDomain).toList();
   }
+
+  @override
+  Future<int> countTracks() => _isar.trackDbs.count();
+
+  @override
+  Future<int> countAlbums() => _isar.trackDbs
+      .where()
+      .distinctByAlbum(caseSensitive: false)
+      .distinctByArtist(caseSensitive: false)
+      .count();
+
+  @override
+  Future<int> countArtists() =>
+      _isar.trackDbs.where().distinctByArtist(caseSensitive: false).count();
 
   @override
   Future<List<Track>> getTracksForAlbum(String albumId) async {
@@ -316,57 +330,17 @@ class IsarLibraryRepository implements LibraryRepository {
   Future<void> clearTracks() => _isar.writeTxn(() => _isar.trackDbs.clear());
 
   @override
-  Future<void> scanFolders(List<String> folders) async {
-    await scanFoldersWithProgress(
-      folders,
-      excluded: const [],
-      minTrackSeconds: 30,
-    ).drain();
-  }
+  Future<void> scanFolders(List<String> folders) =>
+      _scanService.scanFolders(folders);
 
   @override
   Stream<ScanProgress> scanFoldersWithProgress(
     List<String> folders, {
     List<String> excluded = const [],
     int minTrackSeconds = 30,
-  }) {
-    final controller = _scanner.scanFolders(
-      folders,
-      excluded: excluded,
-      minTrackSeconds: minTrackSeconds,
-      onBatch: (batch) async {
-        await _isar.writeTxn(() async {
-          final existing = await _isar.trackDbs
-              .filter()
-              .anyOf(
-                batch.map((t) => t.trackId),
-                (q, id) => q.trackIdEqualTo(id),
-              )
-              .findAll();
-          final byId = {for (final row in existing) row.trackId: row};
-          final now = DateTime.now();
-          final rows = <TrackDb>[];
-          for (final t in batch) {
-            final row = byId[t.trackId] ?? TrackDb();
-            row.trackId = t.trackId;
-            row.title = t.title;
-            row.artist = t.artist;
-            row.album = t.album;
-            row.genre = t.genre;
-            row.folderPath = t.folderPath;
-            row.sourcePath = t.sourcePath;
-            row.durationMs = t.durationMs;
-            row.artworkPath = t.artworkPath;
-            row.trackNumber = t.trackNumber;
-            row.year = t.year;
-            row.indexedAt ??= now;
-            rows.add(row);
-          }
-          await _isar.trackDbs.putAll(rows);
-        });
-      },
-    );
-    _activeScan = controller;
-    return controller;
-  }
+  }) => _scanService.scanFoldersWithProgress(
+    folders,
+    excluded: excluded,
+    minTrackSeconds: minTrackSeconds,
+  );
 }

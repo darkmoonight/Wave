@@ -1,3 +1,4 @@
+import 'package:wave/core/utils/async_utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:material_ui/material_ui.dart';
@@ -50,9 +51,12 @@ class _PlayerProgressState extends ConsumerState<PlayerProgress> {
           onChanged: (v) => setState(() => _drag = v),
           onChangeEnd: (v) {
             setState(() => _drag = null);
-            ref
-                .read(playbackControllerProvider.notifier)
-                .seek(Duration(milliseconds: (v * total).round()));
+            unawaitedGuarded(
+              () => ref
+                  .read(playbackControllerProvider.notifier)
+                  .seek(Duration(milliseconds: (v * total).round())),
+              tag: 'PlayerProgress',
+            );
           },
         ),
         Padding(

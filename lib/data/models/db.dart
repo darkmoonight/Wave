@@ -138,13 +138,3 @@ class HistoryDb {
   int durationMs = 0;
   DateTime playedAt = DateTime.now();
 }
-
-@collection
-class SearchHistoryDb {
-  Id id = Isar.autoIncrement;
-
-  @Index(unique: true, replace: true)
-  late String query;
-
-  DateTime searchedAt = DateTime.now();
-}

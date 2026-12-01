@@ -1,7 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wave/app/di/provider_refs.dart';
+import 'package:wave/core/utils/async_utils.dart';
+import 'package:wave/core/di/core_providers.dart';
 import 'package:wave/core/constants/app_constants.dart';
 import 'package:wave/core/utils/responsive_utils.dart';
 import 'package:wave/features/library/application/library_actions.dart';
@@ -116,7 +117,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: padding),
                   child: FilledButton(
-                    onPressed: _onPrimaryPressed,
+                    onPressed: () =>
+                        unawaitedGuarded(_onPrimaryPressed, tag: 'Onboarding'),
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(56),
                       shape: RoundedRectangleBorder(
@@ -154,7 +156,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       actions: [
         if (!_isLastPage)
           TextButton.icon(
-            onPressed: ref.read(onboardingControllerProvider.notifier).complete,
+            onPressed: () => unawaitedGuarded(
+              ref.read(onboardingControllerProvider.notifier).complete,
+              tag: 'Onboarding',
+            ),
             icon: Icon(
               IconsaxPlusLinear.arrow_right_3,
               size: AppConstants.iconSizeSmall,

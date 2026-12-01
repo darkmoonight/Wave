@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wave/app/di/provider_refs.dart';
+import 'package:wave/core/di/core_providers.dart';
 import 'package:wave/core/navigation/app_routes.dart';
 import 'package:wave/core/widgets/sort_menu.dart';
 import 'package:wave/features/library/application/library_notifiers.dart';
@@ -37,7 +37,7 @@ class SettingsLibrarySection extends ConsumerWidget {
         ),
       ),
     );
-    final scan = ref.watch(scanProgressProvider);
+    final scanning = ref.watch(scanProgressProvider.select((s) => s.scanning));
     final trackSort = parseSortOption(s.trackSort).field;
     final albumSort = parseSortOption(s.albumSort).field;
 
@@ -60,8 +60,8 @@ class SettingsLibrarySection extends ConsumerWidget {
         SettingsTile(
           leading: const Icon(IconsaxPlusLinear.refresh),
           title: 'rescanLibrary',
-          subtitleText: scan.scanning ? 'scanning'.tr : null,
-          onTap: scan.scanning
+          subtitleText: scanning ? 'scanning'.tr : null,
+          onTap: scanning
               ? null
               : () => ref.read(scanProgressProvider.notifier).scan(),
         ),

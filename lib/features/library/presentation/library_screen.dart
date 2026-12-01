@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wave/core/constants/app_constants.dart';
-import 'package:wave/app/di/provider_refs.dart';
+import 'package:wave/core/di/core_providers.dart';
 import 'package:wave/features/library/application/library_notifiers.dart';
 import 'package:wave/features/library/presentation/widgets/library_overview.dart';
 import 'package:wave/features/library/presentation/widgets/library_tabs.dart';
@@ -57,8 +57,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final scan = ref.watch(scanProgressProvider);
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -82,7 +80,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
             ],
           ),
         ),
-        if (scan.scanning) ScanBanner(progress: scan.progress),
+        const ScanBanner(),
         Expanded(
           child: switch (_segment) {
             LibrarySegment.overview => LibraryOverviewView(

@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wave/app/di/provider_refs.dart';
+import 'package:wave/core/di/core_providers.dart';
 import 'package:wave/core/audio/playback_controller.dart';
 import 'package:wave/core/navigation/app_routes.dart';
 import 'package:wave/core/utils/async_utils.dart';
@@ -104,6 +104,36 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     ];
   }
 
+  static List<NavigationDestination> _destinations() => [
+    NavigationDestination(
+      icon: const Icon(IconsaxPlusLinear.music_library_2),
+      selectedIcon: const Icon(IconsaxPlusBold.music_library_2),
+      label: 'library'.tr,
+    ),
+    NavigationDestination(
+      icon: const Icon(IconsaxPlusLinear.radio),
+      selectedIcon: const Icon(IconsaxPlusBold.radio),
+      label: 'radio'.tr,
+    ),
+    NavigationDestination(
+      icon: const Icon(IconsaxPlusLinear.global),
+      selectedIcon: const Icon(IconsaxPlusBold.global),
+      label: 'online'.tr,
+    ),
+    NavigationDestination(
+      icon: const Icon(IconsaxPlusLinear.category),
+      selectedIcon: const Icon(IconsaxPlusBold.category),
+      label: 'settingsFull'.tr,
+    ),
+  ];
+
+  AppBar _buildAppBar() => AppBar(
+    title: Text(_titles[tabIndex].tr),
+    centerTitle: true,
+    automaticallyImplyLeading: false,
+    actions: _actions(),
+  );
+
   @override
   Widget build(BuildContext context) {
     ref.listen(playbackControllerProvider.select((s) => s.errorKey), (
@@ -116,28 +146,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     });
     final useRail = ResponsiveUtils.useNavigationRail(context);
 
-    final destinations = [
-      NavigationDestination(
-        icon: const Icon(IconsaxPlusLinear.music_library_2),
-        selectedIcon: const Icon(IconsaxPlusBold.music_library_2),
-        label: 'library'.tr,
-      ),
-      NavigationDestination(
-        icon: const Icon(IconsaxPlusLinear.radio),
-        selectedIcon: const Icon(IconsaxPlusBold.radio),
-        label: 'radio'.tr,
-      ),
-      NavigationDestination(
-        icon: const Icon(IconsaxPlusLinear.global),
-        selectedIcon: const Icon(IconsaxPlusBold.global),
-        label: 'online'.tr,
-      ),
-      NavigationDestination(
-        icon: const Icon(IconsaxPlusLinear.category),
-        selectedIcon: const Icon(IconsaxPlusBold.category),
-        label: 'settingsFull'.tr,
-      ),
-    ];
+    final destinations = _destinations();
 
     const pages = [
       LibraryScreen(),
@@ -176,12 +185,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             Expanded(
               child: Column(
                 children: [
-                  AppBar(
-                    title: Text(_titles[tabIndex].tr),
-                    centerTitle: true,
-                    automaticallyImplyLeading: false,
-                    actions: _actions(),
-                  ),
+                  _buildAppBar(),
                   Expanded(child: body),
                   const MiniPlayer(),
                 ],
@@ -193,12 +197,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_titles[tabIndex].tr),
-        centerTitle: true,
-        automaticallyImplyLeading: false,
-        actions: _actions(),
-      ),
+      appBar: _buildAppBar(),
       body: body,
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,

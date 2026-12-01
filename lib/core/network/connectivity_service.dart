@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
+import 'package:wave/core/utils/debug_log.dart';
 
 /// Probes reachability of IP-literal endpoints so a broken DNS is not reported
 /// as "offline". Uses raw TCP connects (no TLS hostname checks).
@@ -26,20 +27,32 @@ InternetConnection _createIpProbeConnection() {
         );
         socket.destroy();
         return InternetCheckResult(option: option, isSuccess: true);
-      } catch (_) {
+      } catch (e) {
+        Log.w('Connectivity', 'probe connect failed', e);
         return InternetCheckResult(option: option, isSuccess: false);
       }
     },
   );
 }
 
+final connectivityProvider = Provider<Connectivity>((ref) => Connectivity());
+
+/// Reachability probe: resolves `true` when the internet is reachable.
+/// Override in tests to drive [isOnlineProvider] without sockets.
+typedef InternetProbe = Future<bool> Function();
+
+final internetProbeProvider = Provider<InternetProbe>((ref) {
+  final internet = _createIpProbeConnection();
+  ref.onDispose(internet.dispose);
+  return () => internet.hasInternetAccess;
+});
+
 /// Live online/offline status. Emits `false` immediately when every interface
 /// is `none`, otherwise re-probes internet reachability. Distinct values only.
-final connectivityProvider = Provider<Connectivity>((ref) => Connectivity());
 
 final isOnlineProvider = StreamProvider<bool>((ref) {
   final connectivity = ref.watch(connectivityProvider);
-  final internet = _createIpProbeConnection();
+  final probe = ref.watch(internetProbeProvider);
   final controller = StreamController<bool>();
   bool? last;
   var seq = 0;
@@ -57,25 +70,33 @@ final isOnlineProvider = StreamProvider<bool>((ref) {
         if (mySeq == seq) await emit(false);
         return;
       }
-      final online = await internet.hasInternetAccess;
+      final online = await probe();
       if (mySeq == seq) await emit(online);
-    } catch (e) {
-      // leave last known; do not crash the provider
+    } catch (e, st) {
+      // Leave last known; do not crash the provider.
+      Log.e('Connectivity', 'refresh failed', e, st);
     }
   }
 
   unawaited(
-    connectivity.checkConnectivity().then(refresh).catchError((Object _) {}),
+    connectivity.checkConnectivity().then(refresh).catchError((
+      Object e,
+      StackTrace st,
+    ) {
+      Log.e('Connectivity', 'initial check failed', e, st);
+    }),
   );
 
   final sub = connectivity.onConnectivityChanged.listen(
     refresh,
-    onError: (Object _) {},
+    onError: (Object e, StackTrace st) {
+      Log.e('Connectivity', 'connectivity stream error', e, st);
+    },
   );
 
   ref.onDispose(() {
-    sub.cancel();
-    controller.close();
+    unawaited(sub.cancel());
+    unawaited(controller.close());
   });
 
   return controller.stream;

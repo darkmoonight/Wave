@@ -41,125 +41,210 @@ class FmDial extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(AppConstants.spacingL),
         child: Column(
           children: [
-            InkWell(
-              borderRadius: BorderRadius.circular(
-                AppConstants.borderRadiusLarge,
-              ),
-              onTap: onEditFrequency,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppConstants.spacingXL,
-                  vertical: AppConstants.spacingS,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Text(
-                      formatFmMhz(khz),
-                      style: textTheme.displayMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: colorScheme.primary,
-                      ),
-                    ),
-                    const SizedBox(width: AppConstants.spacingS),
-                    Text('unitMhz'.tr, style: textTheme.titleMedium),
-                  ],
-                ),
-              ),
-            ),
-            AnimatedSwitcher(
-              duration: AppConstants.animationDuration,
-              child: Text(
-                rdsText ?? ' ',
-                key: ValueKey(rdsText),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: textTheme.titleSmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                  letterSpacing: 2,
-                ),
-              ),
-            ),
+            _FrequencyReadout(khz: khz, onTap: onEditFrequency),
+            _RdsLabel(text: rdsText),
             const SizedBox(height: AppConstants.spacingS),
-            Row(
-              children: [
-                IconButton(
-                  tooltip: 'stepDown'.tr,
-                  onPressed: onStepDown,
-                  icon: const Icon(IconsaxPlusLinear.minus),
-                ),
-                Expanded(
-                  child: Slider(
-                    min: band.minKhz.toDouble(),
-                    max: band.maxKhz.toDouble(),
-                    divisions: band.divisions(stepKhz),
-                    value: khz.clamp(band.minKhz, band.maxKhz).toDouble(),
-                    onChanged: (v) => onSlide(band.snap(v.round(), stepKhz)),
-                    onChangeEnd: (v) =>
-                        onSlideEnd(band.snap(v.round(), stepKhz)),
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'stepUp'.tr,
-                  onPressed: onStepUp,
-                  icon: const Icon(IconsaxPlusLinear.add),
-                ),
-              ],
+            _TuneSlider(
+              khz: khz,
+              band: band,
+              stepKhz: stepKhz,
+              onSlide: onSlide,
+              onSlideEnd: onSlideEnd,
+              onStepDown: onStepDown,
+              onStepUp: onStepUp,
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                IconButton.filledTonal(
-                  tooltip: 'seekDown'.tr,
-                  iconSize: 28,
-                  onPressed: onSeekDown,
-                  icon: const Icon(IconsaxPlusLinear.previous),
-                ),
-                const SizedBox(width: AppConstants.spacingXL),
-                AnimatedContainer(
-                  duration: AppConstants.animationDuration,
-                  curve: Curves.easeOutCubic,
-                  width: 72,
-                  height: 72,
-                  decoration: BoxDecoration(
-                    color: enabled
-                        ? colorScheme.primary
-                        : colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(isPlaying ? 22 : 36),
-                  ),
-                  child: IconButton(
-                    tooltip: isPlaying ? 'pause'.tr : 'play'.tr,
-                    onPressed: enabled ? onPlayPause : null,
-                    iconSize: 34,
-                    color: colorScheme.onPrimary,
-                    icon: Icon(
-                      isPlaying ? IconsaxPlusBold.pause : IconsaxPlusBold.play,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: AppConstants.spacingXL),
-                IconButton.filledTonal(
-                  tooltip: 'seekUp'.tr,
-                  iconSize: 28,
-                  onPressed: onSeekUp,
-                  icon: const Icon(IconsaxPlusLinear.next),
-                ),
-              ],
+            _TransportRow(
+              isPlaying: isPlaying,
+              enabled: enabled,
+              onSeekDown: onSeekDown,
+              onSeekUp: onSeekUp,
+              onPlayPause: onPlayPause,
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _FrequencyReadout extends StatelessWidget {
+  const _FrequencyReadout({required this.khz, required this.onTap});
+
+  final int khz;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    return InkWell(
+      borderRadius: BorderRadius.circular(AppConstants.borderRadiusLarge),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppConstants.spacingXL,
+          vertical: AppConstants.spacingS,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Text(
+              formatFmMhz(khz),
+              style: textTheme.displayMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: colorScheme.primary,
+              ),
+            ),
+            const SizedBox(width: AppConstants.spacingS),
+            Text('unitMhz'.tr, style: textTheme.titleMedium),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _RdsLabel extends StatelessWidget {
+  const _RdsLabel({required this.text});
+
+  final String? text;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return AnimatedSwitcher(
+      duration: AppConstants.animationDuration,
+      child: Text(
+        text ?? ' ',
+        key: ValueKey(text),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+          color: colorScheme.onSurfaceVariant,
+          letterSpacing: AppConstants.fmDialRdsLetterSpacing,
+        ),
+      ),
+    );
+  }
+}
+
+class _TuneSlider extends StatelessWidget {
+  const _TuneSlider({
+    required this.khz,
+    required this.band,
+    required this.stepKhz,
+    required this.onSlide,
+    required this.onSlideEnd,
+    required this.onStepDown,
+    required this.onStepUp,
+  });
+
+  final int khz;
+  final FmBand band;
+  final int stepKhz;
+  final ValueChanged<int> onSlide;
+  final ValueChanged<int> onSlideEnd;
+  final VoidCallback onStepDown;
+  final VoidCallback onStepUp;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        IconButton(
+          tooltip: 'stepDown'.tr,
+          onPressed: onStepDown,
+          icon: const Icon(IconsaxPlusLinear.minus),
+        ),
+        Expanded(
+          child: Slider(
+            min: band.minKhz.toDouble(),
+            max: band.maxKhz.toDouble(),
+            divisions: band.divisions(stepKhz),
+            value: khz.clamp(band.minKhz, band.maxKhz).toDouble(),
+            onChanged: (v) => onSlide(band.snap(v.round(), stepKhz)),
+            onChangeEnd: (v) => onSlideEnd(band.snap(v.round(), stepKhz)),
+          ),
+        ),
+        IconButton(
+          tooltip: 'stepUp'.tr,
+          onPressed: onStepUp,
+          icon: const Icon(IconsaxPlusLinear.add),
+        ),
+      ],
+    );
+  }
+}
+
+class _TransportRow extends StatelessWidget {
+  const _TransportRow({
+    required this.isPlaying,
+    required this.enabled,
+    required this.onSeekDown,
+    required this.onSeekUp,
+    required this.onPlayPause,
+  });
+
+  final bool isPlaying;
+  final bool enabled;
+  final VoidCallback onSeekDown;
+  final VoidCallback onSeekUp;
+  final VoidCallback onPlayPause;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        IconButton.filledTonal(
+          tooltip: 'seekDown'.tr,
+          iconSize: AppConstants.fmDialSeekIconSize,
+          onPressed: onSeekDown,
+          icon: const Icon(IconsaxPlusLinear.previous),
+        ),
+        const SizedBox(width: AppConstants.spacingXL),
+        AnimatedContainer(
+          duration: AppConstants.animationDuration,
+          curve: Curves.easeOutCubic,
+          width: AppConstants.fmDialKnob,
+          height: AppConstants.fmDialKnob,
+          decoration: BoxDecoration(
+            color: enabled
+                ? colorScheme.primary
+                : colorScheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(
+              isPlaying
+                  ? AppConstants.fmDialKnobRadiusPlaying
+                  : AppConstants.fmDialKnob / 2,
+            ),
+          ),
+          child: IconButton(
+            tooltip: isPlaying ? 'pause'.tr : 'play'.tr,
+            onPressed: enabled ? onPlayPause : null,
+            iconSize: AppConstants.fmDialKnobIconSize,
+            color: colorScheme.onPrimary,
+            icon: Icon(
+              isPlaying ? IconsaxPlusBold.pause : IconsaxPlusBold.play,
+            ),
+          ),
+        ),
+        const SizedBox(width: AppConstants.spacingXL),
+        IconButton.filledTonal(
+          tooltip: 'seekUp'.tr,
+          iconSize: AppConstants.fmDialSeekIconSize,
+          onPressed: onSeekUp,
+          icon: const Icon(IconsaxPlusLinear.next),
+        ),
+      ],
     );
   }
 }

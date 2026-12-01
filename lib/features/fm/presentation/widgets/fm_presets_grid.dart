@@ -2,14 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wave/core/constants/app_constants.dart';
-import 'package:wave/app/di/provider_refs.dart';
+import 'package:wave/core/di/core_providers.dart';
 import 'package:wave/core/utils/async_utils.dart';
 import 'package:wave/core/widgets/item_actions_sheet.dart';
 import 'package:wave/domain/entities/fm_station.dart';
 import 'package:wave/features/fm/application/fm_notifiers.dart';
 import 'package:wave/i18n/tr.dart';
 
-/// Grid of saved presets; tap tunes, long-press removes.
+/// Sliver grid of saved presets; tap tunes, long-press removes.
 class FmPresetsGrid extends ConsumerWidget {
   const FmPresetsGrid({
     super.key,
@@ -30,19 +30,19 @@ class FmPresetsGrid extends ConsumerWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     if (presets.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.all(AppConstants.spacingL),
-        child: Text(
-          'emptyFm'.tr,
-          textAlign: TextAlign.center,
-          style: TextStyle(color: colorScheme.onSurfaceVariant),
+      return SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.all(AppConstants.spacingL),
+          child: Text(
+            'emptyFm'.tr,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: colorScheme.onSurfaceVariant),
+          ),
         ),
       );
     }
 
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
+    return SliverGrid.builder(
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
         maxCrossAxisExtent: 120,
         mainAxisSpacing: AppConstants.spacingS,

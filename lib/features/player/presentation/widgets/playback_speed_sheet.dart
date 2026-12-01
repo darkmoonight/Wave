@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wave/core/utils/async_utils.dart';
 import 'package:wave/core/audio/playback_controller.dart';
 import 'package:wave/core/constants/app_constants.dart';
 import 'package:wave/core/utils/navigation_helper.dart';
@@ -65,9 +66,15 @@ class PlaybackSpeedSheet extends ConsumerWidget {
               divisions: 30,
               value: speed.clamp(0.5, 2.0),
               label: formatSpeed(speed),
-              onChanged: (v) =>
-                  controller.setSpeed((v * 20).round() / 20, persist: false),
-              onChangeEnd: (v) => controller.setSpeed((v * 20).round() / 20),
+              onChanged: (v) => unawaitedGuarded(
+                () =>
+                    controller.setSpeed((v * 20).round() / 20, persist: false),
+                tag: 'PlaybackSpeed',
+              ),
+              onChangeEnd: (v) => unawaitedGuarded(
+                () => controller.setSpeed((v * 20).round() / 20),
+                tag: 'PlaybackSpeed',
+              ),
             ),
             Wrap(
               spacing: AppConstants.spacingS,
@@ -76,7 +83,10 @@ class PlaybackSpeedSheet extends ConsumerWidget {
                   ChoiceChip(
                     label: Text(formatSpeed(p)),
                     selected: (speed - p).abs() < 0.01,
-                    onSelected: (_) => controller.setSpeed(p),
+                    onSelected: (_) => unawaitedGuarded(
+                      () => controller.setSpeed(p),
+                      tag: 'PlaybackSpeed',
+                    ),
                   ),
               ],
             ),

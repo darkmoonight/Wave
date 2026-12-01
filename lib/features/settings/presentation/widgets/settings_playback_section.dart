@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wave/app/di/providers.dart';
+import 'package:wave/core/di/core_providers.dart';
 import 'package:wave/features/settings/presentation/widgets/settings_pick.dart';
 import 'package:wave/features/settings/presentation/widgets/settings_save_actions.dart';
 import 'package:wave/features/settings/presentation/widgets/settings_section.dart';
@@ -40,7 +40,7 @@ class SettingsPlaybackSection extends ConsumerWidget {
           leading: const Icon(IconsaxPlusLinear.music_filter),
           title: 'gapless',
           value: s.gapless,
-          onChanged: (v) => actions.save((s) => s.copyWith(gapless: v)),
+          onChanged: (v) => actions.saveGuarded((s) => s.copyWith(gapless: v)),
         ),
         SettingsTile(
           leading: const Icon(IconsaxPlusLinear.sound),
@@ -78,7 +78,8 @@ class SettingsPlaybackSection extends ConsumerWidget {
           title: 'skipSilence',
           value: s.skipSilence,
           // PlaybackController listens to settings and applies this live.
-          onChanged: (v) => actions.save((s) => s.copyWith(skipSilence: v)),
+          onChanged: (v) =>
+              actions.saveGuarded((s) => s.copyWith(skipSilence: v)),
         ),
       ],
     );

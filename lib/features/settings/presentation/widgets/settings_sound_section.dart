@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wave/app/di/providers.dart';
+import 'package:wave/core/di/core_providers.dart';
 import 'package:wave/core/navigation/app_routes.dart';
 import 'package:wave/features/settings/presentation/widgets/settings_save_actions.dart';
 import 'package:wave/features/settings/presentation/widgets/settings_section.dart';
@@ -40,20 +40,21 @@ class SettingsSoundSection extends ConsumerWidget {
           title: 'pauseOnHeadsetUnplug',
           value: s.pauseOnHeadsetUnplug,
           onChanged: (v) =>
-              actions.save((s) => s.copyWith(pauseOnHeadsetUnplug: v)),
+              actions.saveGuarded((s) => s.copyWith(pauseOnHeadsetUnplug: v)),
         ),
         SettingsSwitchTile(
           leading: const Icon(IconsaxPlusLinear.headphones),
           title: 'resumeOnHeadsetConnect',
           value: s.resumeOnHeadsetConnect,
           onChanged: (v) =>
-              actions.save((s) => s.copyWith(resumeOnHeadsetConnect: v)),
+              actions.saveGuarded((s) => s.copyWith(resumeOnHeadsetConnect: v)),
         ),
         SettingsSwitchTile(
           leading: const Icon(IconsaxPlusLinear.volume_low),
           title: 'duckOnFocusLoss',
           value: s.duckOnFocusLoss,
-          onChanged: (v) => actions.save((s) => s.copyWith(duckOnFocusLoss: v)),
+          onChanged: (v) =>
+              actions.saveGuarded((s) => s.copyWith(duckOnFocusLoss: v)),
         ),
       ],
     );

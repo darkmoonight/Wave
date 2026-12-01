@@ -296,6 +296,11 @@ class TranslationsRuRu extends Translations with BaseTranslations<AppLocale, Tra
 	@override String get step_down => 'Шаг вниз';
 	@override String times_played({required Object count}) => '×${count}';
 	@override String version_short({required Object version}) => 'v${version}';
+	@override String queue_count({required Object count}) => 'Очередь (${count})';
+	@override String minutes_value({required Object m}) => '${m} мин';
+	@override String time_remaining_value({required Object time}) => 'Осталось: ${time}';
+	@override String bind_stream_at({required Object mhz}) => 'Привязка потока · ${mhz} МГц';
+	@override String get meta_separator => ' · ';
 	@override String tracks_count({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(count,
 		zero: '${count} треков',
 		one: '${count} трек',
@@ -570,6 +575,11 @@ extension on TranslationsRuRu {
 			'step_down' => 'Шаг вниз',
 			'times_played' => ({required Object count}) => '×${count}',
 			'version_short' => ({required Object version}) => 'v${version}',
+			'queue_count' => ({required Object count}) => 'Очередь (${count})',
+			'minutes_value' => ({required Object m}) => '${m} мин',
+			'time_remaining_value' => ({required Object time}) => 'Осталось: ${time}',
+			'bind_stream_at' => ({required Object mhz}) => 'Привязка потока · ${mhz} МГц',
+			'meta_separator' => ' · ',
 			'tracks_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(count, zero: '${count} треков', one: '${count} трек', few: '${count} трека', many: '${count} треков', other: '${count} трека', ), 
 			_ => null,
 		};

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wave/core/audio/playback_controller.dart';
+import 'package:wave/core/constants/app_constants.dart';
 
 /// [NowPlayingIndicator] that follows play/pause on its own.
 ///
@@ -48,7 +49,7 @@ class _NowPlayingIndicatorState extends State<NowPlayingIndicator>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 700),
+      duration: AppConstants.equalizerAnimation,
     );
     if (widget.playing) _controller.repeat();
   }
@@ -88,11 +89,11 @@ class _NowPlayingIndicatorState extends State<NowPlayingIndicator>
                         widget.size
                   : widget.size * 0.25;
               return Container(
-                width: 2.5,
+                width: AppConstants.equalizerBarWidth,
                 height: h,
                 decoration: BoxDecoration(
                   color: color,
-                  borderRadius: BorderRadius.circular(2),
+                  borderRadius: BorderRadius.circular(AppConstants.radiusTiny),
                 ),
               );
             }),

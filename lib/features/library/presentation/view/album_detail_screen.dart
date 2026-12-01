@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wave/domain/entities/album.dart';
 import 'package:wave/features/library/application/library_notifiers.dart';
 import 'package:wave/features/library/presentation/widgets/track_collection_screen.dart';
 import 'package:wave/i18n/tr.dart';
@@ -14,8 +13,7 @@ class AlbumDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final albums = ref.watch(libraryAlbumsProvider).asData?.value ?? const [];
-    final Album? album = albums.where((a) => a.id == albumId).firstOrNull;
+    final album = ref.watch(albumByIdProvider(albumId)).asData?.value;
     return TrackCollectionScreen(
       title: album == null ? 'albums'.tr : displayAlbumTitle(album.title),
       subtitle: album == null ? null : displayArtistName(album.artist),

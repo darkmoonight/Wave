@@ -13,6 +13,15 @@ abstract interface class LibraryRepository {
   Future<List<GenreBucket>> getGenres();
   Future<List<LibraryFolder>> getFolders();
   Future<List<Playlist>> getPlaylists();
+
+  /// Number of indexed tracks, without loading them.
+  Future<int> countTracks();
+
+  /// Number of distinct (album, artist) pairs, without loading tracks.
+  Future<int> countAlbums();
+
+  /// Number of distinct artists, without loading tracks.
+  Future<int> countArtists();
   Future<List<Track>> getTracksForAlbum(String albumId);
   Future<List<Track>> getTracksForArtist(String artistId);
   Future<List<Track>> getTracksForGenre(String genre);

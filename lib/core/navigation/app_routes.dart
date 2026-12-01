@@ -22,7 +22,6 @@ abstract final class AppRoutes {
   static String decodeId(String? segment) =>
       segment == null || segment == emptyId ? '' : segment;
 
-  static String radioStationPath(String id) => '/radio/station/${_seg(id)}';
   static String albumPath(String id) => '/library/album/${_seg(id)}';
   static String artistPath(String id) => '/library/artist/${_seg(id)}';
   static String onlinePlaylistPath(String id, {String? providerId}) =>

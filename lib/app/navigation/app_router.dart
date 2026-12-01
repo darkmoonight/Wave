@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wave/app/di/provider_refs.dart';
+import 'package:wave/core/di/core_providers.dart';
 import 'package:wave/core/navigation/app_routes.dart';
 import 'package:wave/core/navigation/route_transitions.dart';
 import 'package:wave/domain/entities/app_settings.dart';
@@ -110,11 +110,4 @@ String? resolveAppRedirect(AppSettings settings, String path) {
   }
   if (path == AppRoutes.onboarding) return AppRoutes.home;
   return null;
-}
-
-extension GoRouterNavigation on BuildContext {
-  /// Pushes a secondary [page] with a horizontal slide.
-  Future<T?> pushRouteSide<T>(Widget page) =>
-      Navigator.of(this)
-          .push<T>(slideRoute<T>(child: page, begin: const Offset(1, 0)));
 }

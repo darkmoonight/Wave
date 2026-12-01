@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wave/core/audio/metered_guard.dart';
 import 'package:wave/app/bootstrap/app_bootstrap.dart';
-import 'package:wave/app/di/providers.dart';
+import 'package:wave/core/audio/playback_controller.dart';
+import 'package:wave/core/di/core_providers.dart';
+import 'package:wave/core/theme/theme_mode_notifier.dart';
 import 'package:wave/app/navigation/app_router.dart';
 import 'package:wave/core/theme/material_ui_dynamic_color_builder.dart';
 import 'package:wave/core/theme/theme.dart';
@@ -27,7 +31,7 @@ class _WaveAppState extends ConsumerState<WaveApp> {
   @override
   void initState() {
     super.initState();
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
     // Build the controller eagerly so audio settings (speed, equalizer,
     // headset/focus handling, ...) are live from startup.
     ref.read(playbackControllerProvider);
@@ -62,7 +66,9 @@ class _WaveAppState extends ConsumerState<WaveApp> {
     ref.watch(reconnectListenerProvider);
     final themeMode = ref.watch(themeModeProvider);
     final router = ref.watch(appRouterProvider);
-    final edgeToEdgeAvailable = DeviceFeature().isEdgeToEdgeAvailable();
+    final edgeToEdgeAvailable = ref
+        .watch(deviceFeatureProvider)
+        .isEdgeToEdgeAvailable();
 
     return GestureDetector(
       onTap: () => FocusManager.instance.primaryFocus?.unfocus(),

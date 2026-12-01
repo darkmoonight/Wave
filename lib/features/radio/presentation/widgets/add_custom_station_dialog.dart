@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wave/app/di/provider_refs.dart';
+import 'package:wave/core/di/core_providers.dart';
+import 'package:wave/core/utils/async_utils.dart';
 import 'package:wave/core/utils/show_snack_bar.dart';
 import 'package:wave/features/radio/application/radio_notifiers.dart';
 import 'package:wave/i18n/tr.dart';
@@ -37,13 +38,17 @@ class _AddCustomStationDialogState
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _saving = true);
-    await ref
-        .read(radioRepositoryProvider)
-        .addCustomStation(name: _name.text.trim(), url: _url.text.trim());
-    ref.invalidate(radioFavoritesProvider);
-    if (!mounted) return;
-    Navigator.of(context).pop();
-    showSnackBar('stationAdded'.tr);
+    try {
+      await ref
+          .read(radioRepositoryProvider)
+          .addCustomStation(name: _name.text.trim(), url: _url.text.trim());
+      if (!mounted) return;
+      ref.invalidate(radioFavoritesProvider);
+      Navigator.of(context).pop();
+      showSnackBar('stationAdded'.tr);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   @override
@@ -85,7 +90,12 @@ class _AddCustomStationDialogState
           onPressed: _saving ? null : () => Navigator.of(context).pop(),
           child: Text('cancel'.tr),
         ),
-        FilledButton(onPressed: _saving ? null : _save, child: Text('save'.tr)),
+        FilledButton(
+          onPressed: _saving
+              ? null
+              : () => unawaitedGuarded(_save, tag: 'AddCustomStation'),
+          child: Text('save'.tr),
+        ),
       ],
     );
   }

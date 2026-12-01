@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:wave/data/mappers/history_payload.dart';
 import 'package:wave/core/audio/playback_controller.dart';
-import 'package:wave/app/di/provider_refs.dart';
+import 'package:wave/core/di/core_providers.dart';
 import 'package:wave/domain/entities/fm_station.dart';
 import 'package:wave/domain/entities/history_entry.dart';
 import 'package:wave/domain/entities/playable_source.dart';
@@ -132,17 +131,17 @@ Future<bool> playHistoryRow(Ref ref, HistoryEntry row) async {
       await controller.play(InternetRadioSource(station));
       return true;
     case 'remote':
-      final source = HistoryPayload.decodeRemote(row.payloadJson);
+      final source = ref.read(historyRepositoryProvider).sourceFor(row);
       if (source == null) return false;
       await controller.play(source);
       return true;
     case 'fm':
       final khz = int.tryParse(row.sourceId.replaceFirst('fm:', ''));
       if (khz == null) return false;
-      final station =
-          HistoryPayload.decodeFm(row.payloadJson, frequencyKhz: khz) ??
-          FmStation(frequencyKhz: khz, name: row.title);
-      await controller.play(FmSource(station));
+      final source =
+          ref.read(historyRepositoryProvider).sourceFor(row) ??
+          FmSource(FmStation(frequencyKhz: khz, name: row.title));
+      await controller.play(source);
       return true;
     default:
       return false;

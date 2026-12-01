@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wave/core/di/core_providers.dart';
 import 'package:wave/core/audio/audio_focus_coordinator.dart';
@@ -9,12 +8,13 @@ import 'package:wave/core/audio/history_recorder.dart';
 import 'package:wave/core/audio/play_queue.dart';
 import 'package:wave/core/audio/playable_source_resolver.dart';
 import 'package:wave/core/audio/playback_engine.dart';
+import 'package:wave/core/audio/playback_settings_sync.dart';
 import 'package:wave/core/audio/playback_state.dart';
+import 'package:wave/core/audio/queue_ops.dart';
 import 'package:wave/core/audio/sleep_timer_notifier.dart';
 import 'package:wave/core/audio/wave_audio_handler.dart';
 import 'package:wave/core/constants/app_constants.dart';
 import 'package:wave/core/utils/debug_log.dart';
-import 'package:wave/domain/entities/app_settings.dart';
 import 'package:wave/domain/entities/playable_source.dart';
 
 export 'package:wave/core/audio/playback_engine.dart' show PlaybackPosition;
@@ -27,6 +27,20 @@ class PlaybackController extends Notifier<PlaybackUiState> {
   final _queue = PlayQueue();
   late AudioFocusCoordinator _focus;
   late GaplessCoordinator _gapless;
+  late final QueueOps _queueOps = QueueOps(
+    queue: _queue,
+    currentSource: () => state.source,
+    hasSource: () => state.hasSource,
+    publish: _publishQueue,
+    play: play,
+    start: _start,
+  );
+  late final PlaybackSettingsSync _settingsSync = PlaybackSettingsSync(
+    handler: () => _handler,
+    currentSpeed: () => state.speed,
+    setSpeed: setSpeed,
+    refreshGapless: () => _gapless.refresh(state.source),
+  );
   int _playGeneration = 0;
   EngineStatus? _lastStatus;
   String? _lastIcy;
@@ -58,12 +72,15 @@ class PlaybackController extends Notifier<PlaybackUiState> {
       handler.onSkipNext = null;
       handler.onSkipPrevious = null;
       handler.onPlayRequested = null;
-      _engineSub?.cancel();
-      _advanceSub?.cancel();
+      unawaited(_engineSub?.cancel());
+      unawaited(_advanceSub?.cancel());
       _focus.dispose();
       _sleep.cancel();
     });
-    ref.listen<AppSettings>(settingsProvider, _onSettingsChanged);
+    ref.listen(
+      settingsProvider.select(selectPlaybackSettings),
+      _settingsSync.onChanged,
+    );
     unawaited(_focus.attach());
     // Speed starts from the persisted setting; the engine itself was seeded
     // with the same settings in initializeAudio.
@@ -87,46 +104,19 @@ class PlaybackController extends Notifier<PlaybackUiState> {
     }
   }
 
-  /// Pushes live settings changes into the engine.
-  void _onSettingsChanged(AppSettings? prev, AppSettings next) {
-    final engine = _handler.streamEngine;
-    if (prev == null || next.playbackSpeed != prev.playbackSpeed) {
-      if (next.playbackSpeed != state.speed) {
-        unawaited(setSpeed(next.playbackSpeed, persist: false));
-      }
-    }
-    if (prev == null || next.skipSilence != prev.skipSilence) {
-      unawaited(
-        engine.setSkipSilenceEnabled(next.skipSilence).catchError((Object e) {
-          Log.w('PlaybackController', 'skip silence failed', e);
-        }),
-      );
-    }
-    if (prev == null || next.crossfadeSeconds != prev.crossfadeSeconds) {
-      engine.setCrossfade(next.crossfadeSeconds);
-    }
-    if (prev == null ||
-        next.equalizerEnabled != prev.equalizerEnabled ||
-        !listEquals(next.equalizerBands, prev.equalizerBands)) {
-      unawaited(
-        engine.applyEqualizer(
-          enabled: next.equalizerEnabled,
-          gains: next.equalizerBands,
-        ),
-      );
-    }
-    if (prev != null && next.gapless != prev.gapless) {
-      unawaited(_gapless.refresh(state.source));
-    }
-  }
-
   void _ensureEngineListen() {
-    _engineSub?.cancel();
-    _advanceSub?.cancel();
+    unawaited(_engineSub?.cancel());
+    unawaited(_advanceSub?.cancel());
     _advanceSub = _handler.streamEngine.advances.listen(
       (_) => _onGaplessAdvance(),
+      onError: (Object e, StackTrace st) =>
+          Log.e('PlaybackController', 'advances stream error', e, st),
     );
-    _engineSub = _handler.activeEngine.stateStream.listen(_onEngineState);
+    _engineSub = _handler.activeEngine.stateStream.listen(
+      _onEngineState,
+      onError: (Object e, StackTrace st) =>
+          Log.e('PlaybackController', 'engine state stream error', e, st),
+    );
   }
 
   void _onEngineState(EngineState engine) {
@@ -194,13 +184,6 @@ class PlaybackController extends Notifier<PlaybackUiState> {
     await _start(source, _queue.index, 'play');
   }
 
-  /// Jump to [index] in the current queue without reshuffling.
-  Future<void> _jumpTo(int index) async {
-    final source = _queue.jumpTo(index);
-    if (source == null) return;
-    await _start(source, index, 'jump');
-  }
-
   /// Switches the UI to [source] and starts it, unless a newer play/jump
   /// supersedes it while resolving.
   Future<void> _start(PlayableSource source, int index, String label) async {
@@ -239,13 +222,13 @@ class PlaybackController extends Notifier<PlaybackUiState> {
       await setSpeed(state.speed, persist: false);
       state = state.copyWith(engine: _handler.activeEngine.state);
       unawaited(_gapless.refresh(state.source));
-    } catch (e) {
+    } catch (e, st) {
       if (generation != _playGeneration) return;
-      Log.e('PlaybackController', '$label failed', e);
+      Log.e('PlaybackController', '$label failed', e, st);
       state = state.copyWith(
         engine: const EngineState(
           status: EngineStatus.error,
-          errorMessage: 'error',
+          error: EngineError.generic,
         ),
         errorKey: 'error',
       );
@@ -294,7 +277,7 @@ class PlaybackController extends Notifier<PlaybackUiState> {
   Future<void> skipNext() async {
     final next = _queue.nextIndex();
     if (next == null) return;
-    await _jumpTo(next);
+    await _queueOps.jumpTo(next);
   }
 
   Future<void> skipPrevious() async {
@@ -305,7 +288,7 @@ class PlaybackController extends Notifier<PlaybackUiState> {
       await seek(Duration.zero);
       return;
     }
-    await _jumpTo(_queue.previousIndex()!);
+    await _queueOps.jumpTo(_queue.previousIndex()!);
   }
 
   /// Publishes the [PlayQueue] into UI state and re-syncs gapless prefetch.
@@ -319,54 +302,21 @@ class PlaybackController extends Notifier<PlaybackUiState> {
     if (refreshGapless) unawaited(_gapless.refresh(state.source));
   }
 
-  /// Adds [source] via [mutate]; starts playback when nothing is loaded.
-  Future<void> _addAndMaybePlay(
-    PlayableSource source,
-    void Function(PlayableSource) mutate,
-  ) async {
-    mutate(source);
-    if (!state.hasSource) {
-      _publishQueue(refreshGapless: false);
-      await play(source, queue: List.of(_queue.items));
-    } else {
-      _publishQueue();
-    }
-  }
-
-  Future<void> playNext(PlayableSource source) =>
-      _addAndMaybePlay(source, _queue.insertNext);
+  Future<void> playNext(PlayableSource source) => _queueOps.playNext(source);
 
   Future<void> addToQueue(PlayableSource source) =>
-      _addAndMaybePlay(source, _queue.add);
+      _queueOps.addToQueue(source);
 
-  void reorderQueue(int oldIndex, int newIndex) {
-    _queue.reorder(oldIndex, newIndex);
-    _publishQueue();
-  }
+  void reorderQueue(int oldIndex, int newIndex) =>
+      _queueOps.reorder(oldIndex, newIndex);
 
-  void removeFromQueue(int index) {
-    _queue.remove(index);
-    _publishQueue();
-  }
+  void removeFromQueue(int index) => _queueOps.remove(index);
 
-  void clearQueue() {
-    _queue.clearKeepingCurrent(state.source);
-    _publishQueue();
-  }
+  void clearQueue() => _queueOps.clear();
 
-  void toggleShuffle() {
-    if (_queue.shuffle) {
-      _queue.disableShuffle(state.source);
-    } else {
-      _queue.enableShuffle(state.source);
-    }
-    _publishQueue();
-  }
+  void toggleShuffle() => _queueOps.toggleShuffle();
 
-  void cycleRepeat() {
-    _queue.cycleRepeat();
-    _publishQueue();
-  }
+  void cycleRepeat() => _queueOps.cycleRepeat();
 
   /// Applies [speed] to the engine. When [persist] is true (default), also
   /// writes `playbackSpeed` via [SettingsNotifier].

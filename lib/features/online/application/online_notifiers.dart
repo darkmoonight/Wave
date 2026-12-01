@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:wave/app/di/provider_refs.dart';
+import 'package:wave/core/di/core_providers.dart';
+import 'package:wave/core/utils/riverpod_cache.dart';
 import 'package:wave/domain/entities/album.dart';
 import 'package:wave/domain/entities/track.dart';
 
@@ -9,19 +10,23 @@ final activeOnlineProviderIdProvider = Provider<String?>(
 );
 
 /// Genre names offered by [providerId].
-final onlineGenresProvider = Provider.family<List<String>, String>(
-  (ref, providerId) =>
-      ref
+final onlineGenresProvider = Provider.autoDispose.family<List<String>, String>((
+  ref,
+  providerId,
+) {
+  ref.cacheFor(const Duration(seconds: 60));
+  return ref
           .watch(musicCatalogRepositoryProvider)
           .providerById(providerId)
           ?.genres ??
-      const [],
-);
+      const [];
+});
 
-final onlineTrendingProvider = FutureProvider.family<List<Track>, String>(
-  (ref, providerId) =>
-      ref.watch(musicCatalogRepositoryProvider).trending(providerId),
-);
+final onlineTrendingProvider = FutureProvider.autoDispose
+    .family<List<Track>, String>((ref, providerId) {
+      ref.cacheFor(const Duration(seconds: 60));
+      return ref.watch(musicCatalogRepositoryProvider).trending(providerId);
+    });
 
 /// Trending tracks within a genre; the key is `(providerId, genre)`.
 final onlineGenreTrendingProvider = FutureProvider.autoDispose
@@ -31,10 +36,11 @@ final onlineGenreTrendingProvider = FutureProvider.autoDispose
           .trending(key.providerId, genre: key.genre),
     );
 
-final onlineAlbumsProvider = FutureProvider.family<List<Album>, String>(
-  (ref, providerId) =>
-      ref.watch(musicCatalogRepositoryProvider).albums(providerId),
-);
+final onlineAlbumsProvider = FutureProvider.autoDispose
+    .family<List<Album>, String>((ref, providerId) {
+      ref.cacheFor(const Duration(seconds: 60));
+      return ref.watch(musicCatalogRepositoryProvider).albums(providerId);
+    });
 
 /// Search within a provider; the key is `(providerId, query)`.
 final onlineSearchProvider = FutureProvider.autoDispose

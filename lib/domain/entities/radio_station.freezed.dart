@@ -225,8 +225,8 @@ return $default(_that.uuid,_that.name,_that.url,_that.homepage,_that.favicon,_th
 /// @nodoc
 
 
-class _RadioStation implements RadioStation {
-  const _RadioStation({required this.uuid, required this.name, required this.url, this.homepage, this.favicon, this.country, this.countryCode, this.language, this.tags, this.codec, this.bitrate, this.geoLat, this.geoLon, this.clickCount, this.votes});
+class _RadioStation extends RadioStation {
+  const _RadioStation({required this.uuid, required this.name, required this.url, this.homepage, this.favicon, this.country, this.countryCode, this.language, this.tags, this.codec, this.bitrate, this.geoLat, this.geoLon, this.clickCount, this.votes}): super._();
   
 
 @override final  String uuid;

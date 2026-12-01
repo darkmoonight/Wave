@@ -13,15 +13,20 @@ import 'package:wave/i18n/locale_utils.dart';
 /// One-time startup: DB, locale, and platform hooks.
 class AppInitializer {
   static Future<AppBootstrap> initialize() async {
-    final bootstrap = await _initializeIsar();
+    final isarBootstrap = await _initializeIsar();
     if (Platform.isAndroid) {
       await _setOptimalDisplayMode();
     }
-    await DeviceFeature().init();
-    return bootstrap;
+    final deviceFeature = DeviceFeature();
+    await deviceFeature.init();
+    return AppBootstrap(
+      isar: isarBootstrap.isar,
+      settings: isarBootstrap.settings,
+      deviceFeature: deviceFeature,
+    );
   }
 
-  static Future<AppBootstrap> _initializeIsar() async {
+  static Future<({Isar isar, Settings settings})> _initializeIsar() async {
     final isar = await openWaveIsar();
 
     var settings = await isar.settings.where().findFirst() ?? Settings();
@@ -36,7 +41,7 @@ class AppInitializer {
     final appLocale = appLocaleFromLanguageCode(settings.language);
     await applyAppLocale(appLocale);
 
-    return AppBootstrap(isar: isar, settings: settings);
+    return (isar: isar, settings: settings);
   }
 
   /// Seeds first-run defaults from the device locale. Returns true if mutated.

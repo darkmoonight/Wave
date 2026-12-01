@@ -5,12 +5,6 @@ import 'package:shimmer/shimmer.dart';
 class MyShimmer {
   const MyShimmer._();
 
-  /// Returns the mask color used by shimmer child widgets.
-  ///
-  /// Intentionally opaque white: it only acts as an alpha mask for the
-  /// [Shimmer] gradient, which paints the visible (theme-aware) color.
-  static Color shimmerMaskColor(BuildContext context) => Colors.white;
-
   /// Blends surface tones for shimmer base and highlight colors.
   static Color _surfaceTone(
     BuildContext context, {

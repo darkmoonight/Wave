@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
-import 'package:wave/app/di/provider_refs.dart';
+import 'package:path/path.dart' as pkg_path;
+import 'package:wave/core/di/core_providers.dart';
 import 'package:wave/core/utils/debug_log.dart';
 import 'package:wave/core/utils/riverpod_cache.dart';
 import 'package:wave/core/widgets/sort_menu.dart';
@@ -100,6 +101,29 @@ final libraryFoldersProvider = FutureProvider<List<LibraryFolder>>(
   (ref) => ref.watch(libraryRepositoryProvider).getFolders(),
 );
 
+/// Track count per configured library folder (keyed by the folder path).
+///
+/// A scanned folder counts toward a configured root when it is the root
+/// itself or lives inside it, so `/music` does not match `/music2`.
+final libraryFolderTotalsProvider = Provider.autoDispose<Map<String, int>>((
+  ref,
+) {
+  final roots = ref.watch(settingsProvider.select((s) => s.libraryFolders));
+  final scanned =
+      ref.watch(libraryFoldersProvider).asData?.value ??
+      const <LibraryFolder>[];
+  return {
+    for (final root in roots)
+      root: scanned
+          .where(
+            (f) =>
+                pkg_path.equals(root, f.path) ||
+                pkg_path.isWithin(root, f.path),
+          )
+          .fold<int>(0, (sum, f) => sum + f.trackCount),
+  };
+});
+
 final libraryPlaylistsProvider = FutureProvider<List<Playlist>>(
   (ref) => ref.watch(libraryRepositoryProvider).getPlaylists(),
 );
@@ -126,6 +150,35 @@ final folderTracksProvider = FutureProvider.autoDispose
     .family<List<Track>, String>((ref, path) {
       ref.cacheFor(const Duration(seconds: 60));
       return ref.watch(libraryRepositoryProvider).getTracksForFolder(path);
+    });
+
+/// A single album by id, looked up from the library list.
+final albumByIdProvider = FutureProvider.autoDispose.family<Album?, String>((
+  ref,
+  id,
+) async {
+  ref.cacheFor(const Duration(seconds: 60));
+  final albums = await ref.watch(libraryAlbumsProvider.future);
+  return albums.where((a) => a.id == id).firstOrNull;
+});
+
+/// A single artist by id (case-insensitive), looked up from the library list.
+final artistByIdProvider = FutureProvider.autoDispose.family<Artist?, String>((
+  ref,
+  id,
+) async {
+  ref.cacheFor(const Duration(seconds: 60));
+  final artists = await ref.watch(libraryArtistsProvider.future);
+  final key = id.toLowerCase();
+  return artists.where((a) => a.id.toLowerCase() == key).firstOrNull;
+});
+
+/// A single playlist by id, looked up from the playlists list.
+final playlistByIdProvider = FutureProvider.autoDispose
+    .family<Playlist?, String>((ref, id) async {
+      ref.cacheFor(const Duration(seconds: 60));
+      final playlists = await ref.watch(libraryPlaylistsProvider.future);
+      return playlists.where((p) => p.id == id).firstOrNull;
     });
 
 /// Tracks of a playlist, in playlist order.
@@ -173,17 +226,23 @@ class LibraryOverview {
 
 final libraryOverviewProvider = FutureProvider<LibraryOverview>((ref) async {
   final repo = ref.watch(libraryRepositoryProvider);
-  final tracks = await ref.watch(libraryTracksProvider.future);
-  final albums = await ref.watch(libraryAlbumsProvider.future);
-  final artists = await ref.watch(libraryArtistsProvider.future);
+  final (counts, shelves) = await (
+    Future.wait([repo.countTracks(), repo.countAlbums(), repo.countArtists()]),
+    Future.wait([
+      repo.recent(limit: 10),
+      repo.mostPlayed(limit: 10),
+      repo.favorites(),
+      repo.recentlyAdded(limit: 10),
+    ]),
+  ).wait;
   return LibraryOverview(
-    trackCount: tracks.length,
-    albumCount: albums.length,
-    artistCount: artists.length,
-    recent: await repo.recent(limit: 10),
-    mostPlayed: await repo.mostPlayed(limit: 10),
-    favorites: await repo.favorites(),
-    recentlyAdded: await repo.recentlyAdded(limit: 10),
+    trackCount: counts[0],
+    albumCount: counts[1],
+    artistCount: counts[2],
+    recent: shelves[0],
+    mostPlayed: shelves[1],
+    favorites: shelves[2],
+    recentlyAdded: shelves[3],
   );
 });
 
@@ -193,8 +252,12 @@ List<ProviderOrFamily> _libraryProviders() => [
   libraryArtistsProvider,
   libraryGenresProvider,
   libraryFoldersProvider,
+  libraryFolderTotalsProvider,
   libraryPlaylistsProvider,
   libraryOverviewProvider,
+  albumByIdProvider,
+  artistByIdProvider,
+  playlistByIdProvider,
   albumTracksProvider,
   artistTracksProvider,
   genreTracksProvider,
@@ -235,7 +298,7 @@ class ScanProgressNotifier extends Notifier<ScanState> {
     _disposed = false;
     ref.onDispose(() {
       _disposed = true;
-      _sub?.cancel();
+      unawaited(_sub?.cancel());
       final c = _completer;
       if (c != null && !c.isCompleted) c.complete();
     });
@@ -251,6 +314,8 @@ class ScanProgressNotifier extends Notifier<ScanState> {
     Object? error;
     final completer = Completer<void>();
     _completer = completer;
+    // Never leave a previous subscription dangling.
+    unawaited(_sub?.cancel());
     _sub = ref
         .read(libraryRepositoryProvider)
         .scanFoldersWithProgress(
@@ -264,8 +329,8 @@ class ScanProgressNotifier extends Notifier<ScanState> {
             if (p.error != null) error = p.error;
             state = ScanState(scanning: true, progress: p, error: error);
           },
-          onError: (Object e) {
-            Log.e('LibraryScan', 'scan failed', e);
+          onError: (Object e, StackTrace st) {
+            Log.e('LibraryScan', 'scan failed', e, st);
             error = e;
             if (!completer.isCompleted) completer.complete();
           },

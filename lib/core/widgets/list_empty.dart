@@ -37,7 +37,7 @@ class _ListEmptyState extends State<ListEmpty>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 600),
+      duration: AppConstants.emptyStateAnimation,
     );
     _fadeAnimation = CurvedAnimation(
       parent: _controller,
@@ -73,7 +73,9 @@ class _ListEmptyState extends State<ListEmpty>
             position: _slideAnimation,
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                maxWidth: ResponsiveUtils.isMobile(context) ? 300 : 360,
+                maxWidth: ResponsiveUtils.isMobile(context)
+                    ? AppConstants.listEmptyMaxWidthMobile
+                    : AppConstants.listEmptyMaxWidthWide,
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -136,7 +138,7 @@ class _ListEmptyState extends State<ListEmpty>
                             size: AppConstants.iconSizeMedium,
                             color: colorScheme.onSecondaryContainer,
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: AppConstants.spacingS),
                           Text(
                             widget.actionText!,
                             style: const TextStyle(fontWeight: FontWeight.w600),

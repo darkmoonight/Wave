@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:wave/core/network/connectivity_service.dart';
 import 'package:wave/core/utils/debug_log.dart';
 import 'package:wave/domain/entities/playable_source.dart';
 
@@ -11,8 +12,7 @@ import 'package:wave/domain/entities/playable_source.dart';
 /// which owns a `BuildContext`); once the user agrees, the guard stays open for
 /// the rest of the session so the dialog is never repeated.
 class MeteredGuard {
-  MeteredGuard({Connectivity? connectivity})
-    : _connectivity = connectivity ?? Connectivity();
+  MeteredGuard({required this._connectivity});
 
   final Connectivity _connectivity;
 
@@ -69,4 +69,6 @@ class MeteredGuard {
   }
 }
 
-final meteredGuardProvider = Provider<MeteredGuard>((ref) => MeteredGuard());
+final meteredGuardProvider = Provider<MeteredGuard>(
+  (ref) => MeteredGuard(connectivity: ref.watch(connectivityProvider)),
+);

@@ -21,4 +21,12 @@ abstract class RadioStation with _$RadioStation {
     int? clickCount,
     int? votes,
   }) = _RadioStation;
+
+  const RadioStation._();
+
+  /// Comma-separated [tags] parsed into trimmed, non-empty entries.
+  List<String> get tagList => [
+    for (final t in (tags ?? '').split(','))
+      if (t.trim().isNotEmpty) t.trim(),
+  ];
 }

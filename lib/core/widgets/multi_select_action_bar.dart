@@ -220,7 +220,10 @@ class _AnimatedMultiSelectBar extends StatelessWidget {
       builder: (context, value, child) {
         return Transform.translate(
           offset: Offset(0, 20 * (1 - value)),
-          child: Opacity(opacity: value, child: child),
+          child: FadeTransition(
+            opacity: AlwaysStoppedAnimation<double>(value),
+            child: child,
+          ),
         );
       },
       child: child,

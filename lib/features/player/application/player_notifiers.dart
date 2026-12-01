@@ -3,11 +3,13 @@ import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wave/app/di/provider_refs.dart';
+import 'package:wave/core/di/core_providers.dart';
 import 'package:wave/core/audio/playback_controller.dart';
 import 'package:wave/core/constants/app_constants.dart';
+import 'package:wave/core/network/network_providers.dart';
 import 'package:wave/core/network/validating_image_cache.dart';
 import 'package:wave/core/utils/debug_log.dart';
+import 'package:wave/core/utils/riverpod_cache.dart';
 import 'package:wave/domain/entities/fm_station.dart';
 import 'package:wave/domain/entities/playable_source.dart';
 import 'package:wave/features/fm/application/fm_notifiers.dart';
@@ -27,7 +29,7 @@ final artworkColorSchemeProvider = FutureProvider.autoDispose
         if (!isDecodableNetworkImageUri(uri)) return null;
         provider = CachedNetworkImageProvider(
           uri.toString(),
-          cacheManager: waveArtworkCache,
+          cacheManager: ref.watch(artworkCacheProvider),
           headers: const {'User-Agent': AppConstants.userAgent},
         );
       } else if (uri.isScheme('file') || uri.scheme.isEmpty) {
@@ -48,7 +50,10 @@ final artworkColorSchemeProvider = FutureProvider.autoDispose
     });
 
 /// Whether the current source is marked as favorite (false when unsupported).
-final nowPlayingFavoriteProvider = FutureProvider<bool>((ref) async {
+final nowPlayingFavoriteProvider = FutureProvider.autoDispose<bool>((
+  ref,
+) async {
+  ref.cacheFor(const Duration(seconds: 60));
   final source = ref.watch(playbackControllerProvider.select((s) => s.source));
   switch (source) {
     case LocalTrackSource(:final track):
@@ -73,7 +78,9 @@ bool supportsFavorite(PlayableSource? source) =>
 /// Toggles favorite state of the current source.
 Future<void> toggleNowPlayingFavorite(Ref ref) async {
   final source = ref.read(playbackControllerProvider).source;
-  final isFav = ref.read(nowPlayingFavoriteProvider).asData?.value ?? false;
+  final isFav = await ref
+      .read(nowPlayingFavoriteProvider.future)
+      .catchError((Object _) => false);
   switch (source) {
     case LocalTrackSource(:final track):
       await ref.read(libraryRepositoryProvider).setFavorite(track.id, !isFav);

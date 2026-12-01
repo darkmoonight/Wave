@@ -2,10 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart';
+import 'package:wave/core/utils/debug_log.dart';
 
 /// DNS resolver that falls back to DNS-over-HTTPS when the system resolver
 /// fails (VPN / captive DNS / emulator forwarding issues).
@@ -58,7 +58,8 @@ class ResilientDns {
           _systemFailedAt = null;
           return _store(host, result, const Duration(minutes: 5));
         }
-      } catch (_) {
+      } catch (e) {
+        Log.w('ResilientHttp', 'system DNS lookup failed for $host', e);
         _systemFailedAt = DateTime.now();
       }
     }
@@ -102,21 +103,23 @@ class ResilientDns {
     final completer = Completer<List<InternetAddress>>();
     var remaining = _dohEndpoints.length;
     for (final endpoint in _dohEndpoints) {
-      _queryDoh(endpoint, host).then(
-        (addresses) {
-          if (addresses.isNotEmpty && !completer.isCompleted) {
-            completer.complete(addresses);
-            return;
-          }
-          if (--remaining == 0 && !completer.isCompleted) {
-            completer.complete(const []);
-          }
-        },
-        onError: (Object _) {
-          if (--remaining == 0 && !completer.isCompleted) {
-            completer.complete(const []);
-          }
-        },
+      unawaited(
+        _queryDoh(endpoint, host).then(
+          (addresses) {
+            if (addresses.isNotEmpty && !completer.isCompleted) {
+              completer.complete(addresses);
+              return;
+            }
+            if (--remaining == 0 && !completer.isCompleted) {
+              completer.complete(const []);
+            }
+          },
+          onError: (Object _) {
+            if (--remaining == 0 && !completer.isCompleted) {
+              completer.complete(const []);
+            }
+          },
+        ),
       );
     }
     return completer.future;
@@ -247,11 +250,6 @@ Future<Socket> _connect({
 /// Dio adapter backed by [createResilientHttpClient].
 IOHttpClientAdapter createResilientDioAdapter() =>
     IOHttpClientAdapter(createHttpClient: createResilientHttpClient);
-
-/// Installs the resilient adapter on [dio].
-void useResilientDns(Dio dio) {
-  dio.httpClientAdapter = createResilientDioAdapter();
-}
 
 /// `package:http` client with DNS fallback (images, Google Fonts).
 http.Client createResilientHttpPackageClient() =>

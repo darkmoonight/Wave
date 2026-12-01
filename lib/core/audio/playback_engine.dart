@@ -3,6 +3,19 @@ import 'package:wave/domain/entities/playable_source.dart';
 /// Playback status reported by a concrete engine.
 enum EngineStatus { idle, loading, playing, paused, buffering, error }
 
+/// Why an engine entered [EngineStatus.error].
+enum EngineError {
+  generic('error'),
+  fmNoStream('fmNoStream'),
+  // No dedicated i18n string yet; falls back to the generic message.
+  network('error');
+
+  const EngineError(this.messageKey);
+
+  /// i18n key to display with `.tr`.
+  final String messageKey;
+}
+
 class EngineState {
   const EngineState({
     this.status = EngineStatus.idle,
@@ -10,7 +23,7 @@ class EngineState {
     this.duration,
     this.buffered,
     this.icyTitle,
-    this.errorMessage,
+    this.error,
     this.volume = 1.0,
     this.speed = 1.0,
   });
@@ -20,7 +33,7 @@ class EngineState {
   final Duration? duration;
   final Duration? buffered;
   final String? icyTitle;
-  final String? errorMessage;
+  final EngineError? error;
   final double volume;
 
   /// Effective playback speed (always 1.0 for live streams).
@@ -34,7 +47,7 @@ class EngineState {
     Duration? duration,
     Duration? buffered,
     String? icyTitle,
-    String? errorMessage,
+    EngineError? error,
     double? volume,
     double? speed,
     bool clearDuration = false,
@@ -46,7 +59,7 @@ class EngineState {
     duration: clearDuration ? null : (duration ?? this.duration),
     buffered: buffered ?? this.buffered,
     icyTitle: clearIcy ? null : (icyTitle ?? this.icyTitle),
-    errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+    error: clearError ? null : (error ?? this.error),
     volume: volume ?? this.volume,
     speed: speed ?? this.speed,
   );

@@ -35,6 +35,7 @@ linter:
     prefer_const_literals_to_create_immutables: true
     prefer_const_declarations: true
     unawaited_futures: true
+    discarded_futures: true
     avoid_void_async: true
     cancel_subscriptions: true
     close_sinks: true

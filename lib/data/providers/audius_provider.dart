@@ -12,10 +12,7 @@ import 'package:wave/domain/repositories/music_catalog_repository.dart';
 
 /// Audius (https://audius.co) catalog: free, no API key required.
 class AudiusProvider implements MusicProvider {
-  AudiusProvider({Dio? dio})
-    : _dio =
-          dio ??
-          Dio(BaseOptions(headers: const {'Accept': 'application/json'})) {
+  AudiusProvider({required this._dio}) {
     HostRacePolicy.applyTo(_dio);
   }
 

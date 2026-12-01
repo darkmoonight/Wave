@@ -17,21 +17,26 @@ final reconnectListenerProvider = Provider<void>((ref) {
       return;
     }
     showSnackBar('backOnline'.tr);
-    ref.invalidate(radioTopProvider);
-    ref.invalidate(radioNearbyProvider);
-    ref.invalidate(radioCountriesProvider);
-    ref.invalidate(radioLanguagesProvider);
-    ref.invalidate(radioTagsProvider);
-    ref.invalidate(radioByCountryProvider);
-    ref.invalidate(radioByLanguageProvider);
-    ref.invalidate(radioByTagProvider);
-    ref.invalidate(onlineGenreTrendingProvider);
-    ref.invalidate(onlineAlbumProvider);
-    ref.invalidate(onlineAlbumTracksProvider);
-    final providerId = ref.read(activeOnlineProviderIdProvider);
-    if (providerId != null) {
-      ref.invalidate(onlineTrendingProvider(providerId));
-      ref.invalidate(onlineAlbumsProvider(providerId));
-    }
+    invalidateNetworkProviders(ref);
   });
 });
+
+/// Invalidates every network-backed provider so they refetch after reconnect.
+void invalidateNetworkProviders(Ref ref) {
+  ref.invalidate(radioTopProvider);
+  ref.invalidate(radioNearbyProvider);
+  ref.invalidate(radioCountriesProvider);
+  ref.invalidate(radioLanguagesProvider);
+  ref.invalidate(radioTagsProvider);
+  ref.invalidate(radioByCountryProvider);
+  ref.invalidate(radioByLanguageProvider);
+  ref.invalidate(radioByTagProvider);
+  ref.invalidate(onlineGenreTrendingProvider);
+  ref.invalidate(onlineAlbumProvider);
+  ref.invalidate(onlineAlbumTracksProvider);
+  final providerId = ref.read(activeOnlineProviderIdProvider);
+  if (providerId != null) {
+    ref.invalidate(onlineTrendingProvider(providerId));
+    ref.invalidate(onlineAlbumsProvider(providerId));
+  }
+}

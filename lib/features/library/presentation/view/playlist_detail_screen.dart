@@ -3,10 +3,9 @@ import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wave/core/utils/async_utils.dart';
 import 'package:wave/features/library/application/library_actions.dart';
-import 'package:wave/app/di/provider_refs.dart';
+import 'package:wave/core/di/core_providers.dart';
 import 'package:wave/core/utils/navigation_helper.dart';
 import 'package:wave/core/widgets/confirmation_dialog.dart';
-import 'package:wave/domain/entities/playlist.dart';
 import 'package:wave/features/library/application/library_notifiers.dart';
 import 'package:wave/features/library/presentation/widgets/track_collection_screen.dart';
 import 'package:wave/i18n/tr.dart';
@@ -18,11 +17,7 @@ class PlaylistDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final playlists =
-        ref.watch(libraryPlaylistsProvider).asData?.value ?? const [];
-    final Playlist? playlist = playlists
-        .where((p) => p.id == playlistId)
-        .firstOrNull;
+    final playlist = ref.watch(playlistByIdProvider(playlistId)).asData?.value;
     final repo = ref.read(libraryRepositoryProvider);
 
     return TrackCollectionScreen(

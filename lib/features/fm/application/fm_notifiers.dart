@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:wave/app/di/provider_refs.dart';
+import 'package:wave/core/di/core_providers.dart';
 import 'package:wave/domain/entities/fm_station.dart';
 import 'package:wave/domain/repositories/fm_repository.dart';
 

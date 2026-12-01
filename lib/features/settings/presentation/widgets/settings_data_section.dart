@@ -3,7 +3,7 @@ import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wave/core/utils/async_utils.dart';
 import 'package:wave/features/library/application/library_actions.dart';
-import 'package:wave/app/di/provider_refs.dart';
+import 'package:wave/core/di/core_providers.dart';
 import 'package:wave/core/utils/show_snack_bar.dart';
 import 'package:wave/core/widgets/confirmation_dialog.dart';
 import 'package:wave/features/history/application/history_notifiers.dart';
@@ -21,8 +21,9 @@ class SettingsDataSection extends ConsumerWidget {
       title: 'clearHistory'.tr,
       message: 'clearHistoryMessage'.tr,
     );
-    if (!ok) return;
+    if (!ok || !context.mounted) return;
     await ref.read(historyRepositoryProvider).clear();
+    if (!context.mounted) return;
     ref.invalidate(historyProvider);
     showSnackBar('done'.tr);
   }
@@ -33,8 +34,9 @@ class SettingsDataSection extends ConsumerWidget {
       title: 'clearLibraryIndex'.tr,
       message: 'clearLibraryIndexMessage'.tr,
     );
-    if (!ok) return;
+    if (!ok || !context.mounted) return;
     await ref.read(libraryRepositoryProvider).clearTracks();
+    if (!context.mounted) return;
     ref.read(libraryActionsProvider).invalidate();
     showSnackBar('done'.tr);
   }
@@ -49,13 +51,19 @@ class SettingsDataSection extends ConsumerWidget {
         SettingsTile(
           leading: const Icon(IconsaxPlusLinear.clock),
           title: 'clearHistory',
-          onTap: () => _clearHistory(context, ref),
+          onTap: () => unawaitedGuarded(
+            () => _clearHistory(context, ref),
+            tag: 'SettingsData',
+          ),
         ),
         SettingsTile(
           leading: const Icon(IconsaxPlusLinear.trash),
           title: 'clearLibraryIndex',
           titleColor: Theme.of(context).colorScheme.error,
-          onTap: () => _clearLibrary(context, ref),
+          onTap: () => unawaitedGuarded(
+            () => _clearLibrary(context, ref),
+            tag: 'SettingsData',
+          ),
         ),
         SettingsTile(
           leading: const Icon(IconsaxPlusLinear.refresh_circle),

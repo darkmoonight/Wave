@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wave/app/navigation/app_router.dart';
+import 'package:wave/core/navigation/route_transitions.dart';
 import 'package:wave/features/radio/application/radio_notifiers.dart';
 import 'package:wave/features/radio/presentation/view/station_list_screen.dart';
 import 'package:wave/features/radio/presentation/widgets/radio_browse_list.dart';

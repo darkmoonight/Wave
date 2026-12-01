@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wave/core/constants/app_constants.dart';
@@ -78,7 +80,7 @@ class _ToastOverlayState extends State<_ToastOverlay>
   late Animation<Offset> _slideAnimation;
 
   static const _animationDuration = AppConstants.animationDuration;
-  static const _displayDuration = Duration(milliseconds: 2500);
+  static const _displayDuration = AppConstants.snackbarDisplayDuration;
 
   @override
   void initState() {
@@ -104,9 +106,11 @@ class _ToastOverlayState extends State<_ToastOverlay>
       widget.data.onPressed != null ? _displayDuration * 2 : _displayDuration,
       () {
         if (mounted) {
-          _controller.reverse().then((_) {
-            if (mounted) SnackBarOverlay.instance.hide();
-          });
+          unawaited(
+            _controller.reverse().then((_) {
+              if (mounted) SnackBarOverlay.instance.hide();
+            }),
+          );
         }
       },
     );
@@ -147,7 +151,7 @@ class _ToastOverlayState extends State<_ToastOverlay>
         child: Text(
           widget.data.message,
           style: TextStyle(
-            fontSize: 15,
+            fontSize: AppConstants.fontSizeSnackbarMessage,
             fontWeight: FontWeight.w600,
             color: textColor,
           ),
@@ -162,9 +166,11 @@ class _ToastOverlayState extends State<_ToastOverlay>
         const SizedBox(width: AppConstants.spacingS),
         TextButton(
           onPressed: () {
-            _controller.reverse().then((_) {
-              if (mounted) SnackBarOverlay.instance.hide();
-            });
+            unawaited(
+              _controller.reverse().then((_) {
+                if (mounted) SnackBarOverlay.instance.hide();
+              }),
+            );
             widget.data.onPressed!();
           },
           style: TextButton.styleFrom(
@@ -179,7 +185,7 @@ class _ToastOverlayState extends State<_ToastOverlay>
             style: TextStyle(
               color: textColor,
               fontWeight: FontWeight.w700,
-              fontSize: 14,
+              fontSize: AppConstants.fontSizeBody,
             ),
           ),
         ),
@@ -210,7 +216,7 @@ class _ToastOverlayState extends State<_ToastOverlay>
                   BoxShadow(
                     color: Theme.of(context).colorScheme.shadow
                         .withValues(alpha: 0.2),
-                    blurRadius: 16,
+                    blurRadius: AppConstants.snackbarShadowBlur,
                     offset: const Offset(0, 6),
                   ),
                 ],

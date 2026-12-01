@@ -142,7 +142,7 @@ class _Header extends StatelessWidget {
             [
               if (subtitle != null && subtitle!.isNotEmpty) subtitle!,
               tracksCountLabel(count),
-            ].join(' · '),
+            ].join(t.meta_separator),
             style: TextStyle(color: colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: AppConstants.spacingL),

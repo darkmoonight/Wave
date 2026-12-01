@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wave/app/di/providers.dart';
+import 'package:wave/core/utils/async_utils.dart';
+import 'package:wave/core/di/core_providers.dart';
+import 'package:wave/core/theme/theme_mode_notifier.dart';
 import 'package:wave/core/theme/app_font.dart';
 import 'package:wave/core/theme/color_palette.dart';
 import 'package:wave/features/settings/presentation/widgets/selection_dialog.dart';
@@ -52,13 +54,19 @@ class SettingsAppearanceSection extends ConsumerWidget {
           leading: const Icon(IconsaxPlusLinear.mobile),
           title: 'amoledTheme',
           value: s.amoledTheme,
-          onChanged: ref.read(themeModeProvider.notifier).saveOledTheme,
+          onChanged: (v) => unawaitedGuarded(
+            () => ref.read(themeModeProvider.notifier).saveOledTheme(v),
+            tag: 'Settings',
+          ),
         ),
         SettingsSwitchTile(
           leading: const Icon(IconsaxPlusLinear.colorfilter),
           title: 'materialColor',
           value: s.materialColor,
-          onChanged: ref.read(themeModeProvider.notifier).saveMaterialTheme,
+          onChanged: (v) => unawaitedGuarded(
+            () => ref.read(themeModeProvider.notifier).saveMaterialTheme(v),
+            tag: 'Settings',
+          ),
         ),
         if (!s.materialColor)
           SettingsTile(

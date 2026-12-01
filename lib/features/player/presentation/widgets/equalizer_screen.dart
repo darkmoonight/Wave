@@ -1,9 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wave/core/utils/async_utils.dart';
 import 'package:wave/core/audio/equalizer_controller.dart';
 import 'package:wave/core/constants/app_constants.dart';
-import 'package:wave/app/di/provider_refs.dart';
+import 'package:wave/core/di/core_providers.dart';
 import 'package:wave/core/theme/theme_text.dart';
 import 'package:wave/core/widgets/app_back_button.dart';
 import 'package:wave/core/widgets/list_empty.dart';
@@ -82,8 +83,10 @@ class _EqualizerBody extends ConsumerWidget {
             title: Text('equalizerEnable'.tr),
             value: enabled.data ?? false,
             onChanged: (value) {
-              equalizer.setEnabled(value);
-              _persist(ref, enabled: value);
+              unawaitedGuarded(() async {
+                await equalizer.setEnabled(value);
+                await _persist(ref, enabled: value);
+              }, tag: 'Equalizer');
             },
           ),
         ),
@@ -123,7 +126,10 @@ class _EqualizerBody extends ConsumerWidget {
                             bands.maxDecibels,
                           ),
                           onChanged: band.setGain,
-                          onChangeEnd: (_) => _persist(ref, bands: bands),
+                          onChangeEnd: (_) => unawaitedGuarded(
+                            () => _persist(ref, bands: bands),
+                            tag: 'Equalizer',
+                          ),
                         ),
                       ],
                     ),

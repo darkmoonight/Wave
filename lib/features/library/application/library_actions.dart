@@ -1,10 +1,12 @@
+import 'dart:async';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wave/core/audio/playback_controller.dart';
-import 'package:wave/app/di/provider_refs.dart';
+import 'package:wave/core/di/core_providers.dart';
 import 'package:wave/core/navigation/app_routes.dart';
 import 'package:wave/core/settings/settings_persistence.dart';
 import 'package:wave/core/utils/async_utils.dart';
@@ -63,13 +65,14 @@ class LibraryActions {
   Future<void> addFolder() async {
     // ignore: deprecated_member_use
     final path = await FilePicker.getDirectoryPath();
-    if (path == null) return;
+    if (path == null || !_ref.mounted) return;
     final folders = _ref.read(settingsProvider).libraryFolders;
     if (folders.contains(path)) return;
     await persistSettings(
       _ref,
       (s) => s.copyWith(libraryFolders: [...s.libraryFolders, path]),
     );
+    if (!_ref.mounted) return;
     await _ref.read(scanProgressProvider.notifier).scan();
   }
 
@@ -81,7 +84,9 @@ class LibraryActions {
         libraryFolders: s.libraryFolders.where((f) => f != path).toList(),
       ),
     );
+    if (!_ref.mounted) return;
     await _ref.read(libraryRepositoryProvider).removeTracksUnder(path);
+    if (!_ref.mounted) return;
     invalidate();
     await _ref.read(scanProgressProvider.notifier).scan();
   }
@@ -100,55 +105,73 @@ void showTrackActions(
   final controller = ref.read(playbackControllerProvider.notifier);
   final source = trackSource(track, providerId: providerId);
   final isLocal = source is LocalTrackSource;
-  showItemActionsSheet(
-    context: context,
-    title: track.title,
-    subtitle: track.artist,
-    artworkUri: track.artworkUri,
-    artworkId: track.id,
-    actions: [
-      ActionTile(
-        icon: IconsaxPlusLinear.play,
-        label: 'play'.tr,
-        onTap: () => controller.play(source),
-      ),
-      ActionTile(
-        icon: IconsaxPlusLinear.next,
-        label: 'playNext'.tr,
-        onTap: () => controller.playNext(source),
-      ),
-      ActionTile(
-        icon: IconsaxPlusLinear.row_vertical,
-        label: 'addToQueue'.tr,
-        onTap: () => controller.addToQueue(source),
-      ),
-      if (isLocal) ...[
+  unawaited(
+    showItemActionsSheet(
+      context: context,
+      title: track.title,
+      subtitle: track.artist,
+      artworkUri: track.artworkUri,
+      artworkId: track.id,
+      actions: [
         ActionTile(
-          icon: IconsaxPlusLinear.heart,
-          label: 'toggleFavorite'.tr,
-          onTap: () => unawaitedGuarded(() async {
-            final favs = await ref.read(libraryRepositoryProvider).favorites();
-            final isFav = favs.any((t) => t.id == track.id);
-            await ref
-                .read(libraryRepositoryProvider)
-                .setFavorite(track.id, !isFav);
-            ref.read(libraryActionsProvider).invalidate();
-          }, tag: 'LibraryActions'),
+          icon: IconsaxPlusLinear.play,
+          label: 'play'.tr,
+          onTap: () => unawaitedGuarded(
+            () => controller.play(source),
+            tag: 'LibraryActions',
+          ),
         ),
         ActionTile(
-          icon: IconsaxPlusLinear.music_playlist,
-          label: 'addToPlaylist'.tr,
-          onTap: () => showAddToPlaylistSheet(context, ref, [track.id]),
+          icon: IconsaxPlusLinear.next,
+          label: 'playNext'.tr,
+          onTap: () => unawaitedGuarded(
+            () => controller.playNext(source),
+            tag: 'LibraryActions',
+          ),
         ),
+        ActionTile(
+          icon: IconsaxPlusLinear.row_vertical,
+          label: 'addToQueue'.tr,
+          onTap: () => unawaitedGuarded(
+            () => controller.addToQueue(source),
+            tag: 'LibraryActions',
+          ),
+        ),
+        if (isLocal) ...[
+          ActionTile(
+            icon: IconsaxPlusLinear.heart,
+            label: 'toggleFavorite'.tr,
+            onTap: () => unawaitedGuarded(() async {
+              final favs = await ref
+                  .read(libraryRepositoryProvider)
+                  .favorites();
+              if (!context.mounted) return;
+              final isFav = favs.any((t) => t.id == track.id);
+              await ref
+                  .read(libraryRepositoryProvider)
+                  .setFavorite(track.id, !isFav);
+              if (!context.mounted) return;
+              ref.read(libraryActionsProvider).invalidate();
+            }, tag: 'LibraryActions'),
+          ),
+          ActionTile(
+            icon: IconsaxPlusLinear.music_playlist,
+            label: 'addToPlaylist'.tr,
+            onTap: () => unawaitedGuarded(
+              () => showAddToPlaylistSheet(context, ref, [track.id]),
+              tag: 'LibraryActions',
+            ),
+          ),
+        ],
+        if (onRemoveFromPlaylist != null)
+          ActionTile(
+            icon: IconsaxPlusLinear.trash,
+            label: 'removeFromPlaylist'.tr,
+            isDestructive: true,
+            onTap: onRemoveFromPlaylist,
+          ),
       ],
-      if (onRemoveFromPlaylist != null)
-        ActionTile(
-          icon: IconsaxPlusLinear.trash,
-          label: 'removeFromPlaylist'.tr,
-          isDestructive: true,
-          onTap: onRemoveFromPlaylist,
-        ),
-    ],
+    ),
   );
 }
 
@@ -169,10 +192,11 @@ Future<void> showAddToPlaylistSheet(
         label: 'newPlaylist'.tr,
         onTap: () => unawaitedGuarded(() async {
           final name = await promptPlaylistName(context);
-          if (name == null) return;
+          if (name == null || !context.mounted) return;
           final repo = ref.read(libraryRepositoryProvider);
           final created = await repo.createPlaylist(name);
           await repo.addTracksToPlaylist(created.id, trackIds);
+          if (!context.mounted) return;
           ref.read(libraryActionsProvider).invalidate();
           showSnackBar('addedToPlaylist'.tr);
         }, tag: 'LibraryActions'),
@@ -185,6 +209,7 @@ Future<void> showAddToPlaylistSheet(
             await ref
                 .read(libraryRepositoryProvider)
                 .addTracksToPlaylist(p.id, trackIds);
+            if (!context.mounted) return;
             ref.read(libraryActionsProvider).invalidate();
             showSnackBar('addedToPlaylist'.tr);
           }, tag: 'LibraryActions'),
@@ -252,8 +277,8 @@ class _PlaylistNameDialogState extends State<_PlaylistNameDialog> {
 
 /// Navigates to the album detail route.
 void openAlbum(BuildContext context, String albumId) =>
-    context.push(AppRoutes.albumPath(albumId));
+    unawaited(context.push<void>(AppRoutes.albumPath(albumId)));
 
 /// Navigates to the artist detail route.
 void openArtist(BuildContext context, String artistId) =>
-    context.push(AppRoutes.artistPath(artistId));
+    unawaited(context.push<void>(AppRoutes.artistPath(artistId)));

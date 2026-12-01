@@ -1,11 +1,15 @@
+import 'dart:async';
+
 import 'dart:ui' as ui;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wave/core/utils/async_utils.dart';
 import 'package:wave/core/constants/app_constants.dart';
-import 'package:wave/app/di/providers.dart';
+import 'package:wave/core/audio/playback_controller.dart';
+import 'package:wave/core/di/core_providers.dart';
 import 'package:wave/core/navigation/app_routes.dart';
 import 'package:wave/core/widgets/artwork_image.dart';
 import 'package:wave/core/widgets/list_empty.dart';
@@ -20,18 +24,17 @@ import 'package:wave/i18n/tr.dart';
 /// Hero tag shared with the mini player artwork.
 const playerArtworkHeroTag = 'player-artwork';
 
+/// Navigates back from the player, falling back to the home route.
+void _closeNowPlaying(BuildContext context) {
+  if (context.canPop()) {
+    context.pop();
+  } else {
+    context.go(AppRoutes.home);
+  }
+}
+
 class NowPlayingScreen extends ConsumerWidget {
   const NowPlayingScreen({super.key});
-
-  static const _flingVelocity = 300.0;
-
-  void _close(BuildContext context) {
-    if (context.canPop()) {
-      context.pop();
-    } else {
-      context.go(AppRoutes.home);
-    }
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -68,61 +71,89 @@ class NowPlayingScreen extends ConsumerWidget {
 
     return AnimatedTheme(
       data: themed,
-      duration: const Duration(milliseconds: 500),
+      duration: AppConstants.nowPlayingFade,
       child: Builder(
-        builder: (context) {
-          final colorScheme = Theme.of(context).colorScheme;
-          return Scaffold(
-            backgroundColor: colorScheme.surface,
-            body: source == null
-                ? SafeArea(
-                    child: Stack(
-                      children: [
-                        ListEmpty(text: 'nothingPlaying'.tr),
-                        Align(
-                          alignment: Alignment.topLeft,
-                          child: IconButton(
-                            icon: const Icon(IconsaxPlusLinear.arrow_down_1),
-                            onPressed: () => _close(context),
-                          ),
-                        ),
-                      ],
-                    ),
-                  )
-                : GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onHorizontalDragEnd: (d) {
-                      final v = d.primaryVelocity ?? 0;
-                      final controller = ref.read(
-                        playbackControllerProvider.notifier,
-                      );
-                      if (v < -_flingVelocity) controller.skipNext();
-                      if (v > _flingVelocity) controller.skipPrevious();
-                    },
-                    onVerticalDragEnd: (d) {
-                      final v = d.primaryVelocity ?? 0;
-                      if (v > _flingVelocity) _close(context);
-                      if (v < -_flingVelocity) showQueueSheet(context);
-                    },
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        if (playerVisuals.playerBlurBackground)
-                          _BlurBackdrop(
-                            uri: source.artworkUri,
-                            id: source.displayTitle,
-                          ),
-                        SafeArea(
-                          child: _Body(
-                            source: source,
-                            onClose: () => _close(context),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-          );
-        },
+        builder: (context) => Scaffold(
+          backgroundColor: Theme.of(context).colorScheme.surface,
+          body: source == null
+              ? const _NothingPlaying()
+              : _NowPlayingContent(
+                  source: source,
+                  blurBackground: playerVisuals.playerBlurBackground,
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NothingPlaying extends StatelessWidget {
+  const _NothingPlaying();
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Stack(
+        children: [
+          ListEmpty(text: 'nothingPlaying'.tr),
+          Align(
+            alignment: Alignment.topLeft,
+            child: IconButton(
+              icon: const Icon(IconsaxPlusLinear.arrow_down_1),
+              onPressed: () => _closeNowPlaying(context),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Swipe gestures plus backdrop and body for an active [source].
+class _NowPlayingContent extends ConsumerWidget {
+  const _NowPlayingContent({
+    required this.source,
+    required this.blurBackground,
+  });
+
+  static const _flingVelocity = 300.0;
+
+  final PlayableSource source;
+  final bool blurBackground;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onHorizontalDragEnd: (d) {
+        final v = d.primaryVelocity ?? 0;
+        final controller = ref.read(playbackControllerProvider.notifier);
+        if (v < -_flingVelocity) {
+          unawaitedGuarded(controller.skipNext, tag: 'NowPlaying');
+        }
+        if (v > _flingVelocity) {
+          unawaitedGuarded(controller.skipPrevious, tag: 'NowPlaying');
+        }
+      },
+      onVerticalDragEnd: (d) {
+        final v = d.primaryVelocity ?? 0;
+        if (v > _flingVelocity) _closeNowPlaying(context);
+        if (v < -_flingVelocity) {
+          unawaited(showQueueSheet(context));
+        }
+      },
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (blurBackground)
+            _BlurBackdrop(uri: source.artworkUri, id: source.displayTitle),
+          SafeArea(
+            child: _Body(
+              source: source,
+              onClose: () => _closeNowPlaying(context),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -173,27 +204,7 @@ class _Body extends StatelessWidget {
     final landscape = size.width > size.height * 1.1;
 
     final header = _Header(source: source, onClose: onClose);
-    final artwork = Center(
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final side = [
-            constraints.maxWidth,
-            constraints.maxHeight,
-            AppConstants.nowPlayingArtworkMax,
-          ].reduce((a, b) => a < b ? a : b);
-          return ArtworkImage(
-            uri: source.artworkUri,
-            id: source.displayTitle,
-            size: side,
-            borderRadius: AppConstants.borderRadiusXXLarge,
-            heroTag: playerArtworkHeroTag,
-            icon: source is InternetRadioSource || source is FmSource
-                ? IconsaxPlusLinear.radio
-                : IconsaxPlusLinear.music,
-          );
-        },
-      ),
-    );
+    final artwork = _NowPlayingArtwork(source: source);
     const controls = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -326,6 +337,37 @@ class _TitleBlock extends ConsumerWidget {
               ?.copyWith(color: colorScheme.onSurfaceVariant),
         ),
       ],
+    );
+  }
+}
+
+class _NowPlayingArtwork extends StatelessWidget {
+  const _NowPlayingArtwork({required this.source});
+
+  final PlayableSource source;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final side = [
+            constraints.maxWidth,
+            constraints.maxHeight,
+            AppConstants.nowPlayingArtworkMax,
+          ].reduce((a, b) => a < b ? a : b);
+          return ArtworkImage(
+            uri: source.artworkUri,
+            id: source.displayTitle,
+            size: side,
+            borderRadius: AppConstants.borderRadiusXXLarge,
+            heroTag: playerArtworkHeroTag,
+            icon: source is InternetRadioSource || source is FmSource
+                ? IconsaxPlusLinear.radio
+                : IconsaxPlusLinear.music,
+          );
+        },
+      ),
     );
   }
 }

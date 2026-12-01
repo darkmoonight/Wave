@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wave/core/constants/app_constants.dart';
-import 'package:wave/app/di/provider_refs.dart';
+import 'package:wave/core/di/core_providers.dart';
 import 'package:wave/core/utils/async_utils.dart';
 import 'package:wave/core/widgets/confirmation_dialog.dart';
 import 'package:wave/core/widgets/list_empty.dart';
@@ -20,12 +20,7 @@ class LibraryFoldersPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final folders = ref.watch(settingsProvider.select((s) => s.libraryFolders));
-    final scan = ref.watch(scanProgressProvider);
-    final counts = {
-      for (final f
-          in ref.watch(libraryFoldersProvider).asData?.value ?? const [])
-        f.path: f.trackCount,
-    };
+    final totals = ref.watch(libraryFolderTotalsProvider);
 
     return Scaffold(
       appBar: SettingsSecondaryAppBar(title: 'libraryFolders'.tr),
@@ -37,7 +32,7 @@ class LibraryFoldersPage extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            if (scan.scanning) ScanBanner(progress: scan.progress),
+            const ScanBanner(),
             Expanded(
               child: folders.isEmpty
                   ? ListEmpty(
@@ -54,9 +49,7 @@ class LibraryFoldersPage extends ConsumerWidget {
                       itemCount: folders.length,
                       itemBuilder: (context, i) {
                         final path = folders[i];
-                        final n = counts.entries
-                            .where((e) => e.key.startsWith(path))
-                            .fold<int>(0, (a, e) => a + (e.value as int));
+                        final n = totals[path] ?? 0;
                         return ListTile(
                           leading: const Icon(IconsaxPlusLinear.folder_2),
                           title: Text(

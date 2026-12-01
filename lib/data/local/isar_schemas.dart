@@ -13,7 +13,6 @@ Future<Isar> openWaveIsar() async {
       FmPresetDbSchema,
       PlaylistDbSchema,
       HistoryDbSchema,
-      SearchHistoryDbSchema,
     ],
     directory: dir.path,
     name: 'wave',

@@ -40,13 +40,6 @@ class PlaybackUiState {
   /// duration yet (loading).
   bool get isLive => source is InternetRadioSource || source is FmSource;
 
-  Duration? get sleepRemaining {
-    final ends = sleepEndsAt;
-    if (ends == null) return null;
-    final left = ends.difference(DateTime.now());
-    return left.isNegative ? Duration.zero : left;
-  }
-
   PlaybackUiState copyWith({
     PlayableSource? source,
     EngineState? engine,

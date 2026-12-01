@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:wave/app/di/provider_refs.dart';
+import 'package:wave/core/di/core_providers.dart';
 import 'package:wave/core/audio/playback_controller.dart';
 import 'package:wave/core/utils/debug_log.dart';
 import 'package:wave/domain/entities/fm_station.dart';
@@ -55,9 +55,10 @@ class FmTunerNotifier extends Notifier<FmTunerState> {
   FmTunerState build() {
     final repo = ref.read(fmRepositoryProvider);
     _repo = repo;
-    final settings = ref.read(settingsProvider);
-    final khz = FmBand.byId(settings.fmRegion)
-        .snap(_defaultKhz, settings.fmStepKhz);
+    final (region, stepKhz) = ref.watch(
+      settingsProvider.select((s) => (s.fmRegion, s.fmStepKhz)),
+    );
+    final khz = FmBand.byId(region).snap(_defaultKhz, stepKhz);
 
     unawaited(
       Future<void>.sync(repo.powerOn).catchError((Object e, StackTrace st) {
@@ -79,8 +80,8 @@ class FmTunerNotifier extends Notifier<FmTunerState> {
       },
     );
     ref.onDispose(() {
-      sub.cancel();
-      repo.powerOff();
+      unawaited(sub.cancel());
+      unawaited(repo.powerOff());
     });
     return FmTunerState(khz: khz);
   }

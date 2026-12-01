@@ -813,6 +813,21 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// en-US: 'v$version'
 	String version_short({required Object version}) => 'v${version}';
 
+	/// en-US: 'Queue ($count)'
+	String queue_count({required Object count}) => 'Queue (${count})';
+
+	/// en-US: '$m min'
+	String minutes_value({required Object m}) => '${m} min';
+
+	/// en-US: 'Time remaining: $time'
+	String time_remaining_value({required Object time}) => 'Time remaining: ${time}';
+
+	/// en-US: 'Bind stream · $mhz MHz'
+	String bind_stream_at({required Object mhz}) => 'Bind stream · ${mhz} MHz';
+
+	/// en-US: ' · '
+	String get meta_separator => ' · ';
+
 	/// en-US: '(one) {$count track} (other) {$count tracks}'
 	String tracks_count({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count,
 		one: '${count} track',
@@ -1085,6 +1100,11 @@ extension on Translations {
 			'step_down' => 'Step down',
 			'times_played' => ({required Object count}) => '×${count}',
 			'version_short' => ({required Object version}) => 'v${version}',
+			'queue_count' => ({required Object count}) => 'Queue (${count})',
+			'minutes_value' => ({required Object m}) => '${m} min',
+			'time_remaining_value' => ({required Object time}) => 'Time remaining: ${time}',
+			'bind_stream_at' => ({required Object mhz}) => 'Bind stream · ${mhz} MHz',
+			'meta_separator' => ' · ',
 			'tracks_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: '${count} track', other: '${count} tracks', ), 
 			_ => null,
 		};

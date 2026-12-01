@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:wave/core/audio/crossfade_calculator.dart';
+import 'package:wave/core/audio/engine_equalizer.dart';
+import 'package:wave/core/audio/engine_fade.dart';
 import 'package:wave/core/audio/gapless_playlist.dart';
 import 'package:wave/core/audio/playback_engine.dart';
 import 'package:wave/core/audio/source_mapper.dart';
@@ -38,15 +38,19 @@ class StreamEngine implements PlaybackEngine {
     );
   }
 
-  StreamEngine._(this._player, this._equalizer)
-    : _playlist = GaplessPlaylist(_player);
+  StreamEngine._(this._player, AndroidEqualizer? equalizer)
+    : _eq = EngineEqualizer(equalizer),
+      _playlist = GaplessPlaylist(_player) {
+    _fade = EngineFade(onVolumeChanged: () => unawaited(_applyVolume()));
+  }
 
   /// Volume multiplier applied while another app asks us to duck.
   static const duckVolume = 0.3;
 
   final AudioPlayer _player;
-  final AndroidEqualizer? _equalizer;
+  final EngineEqualizer _eq;
   final GaplessPlaylist _playlist;
+  late final EngineFade _fade;
   final _controller = StreamController<EngineState>.broadcast();
   final _positionController = StreamController<PlaybackPosition>.broadcast();
   final _advanceController = StreamController<void>.broadcast();
@@ -59,17 +63,9 @@ class StreamEngine implements PlaybackEngine {
   // Settings-driven state.
   double _speed = 1.0;
   bool _skipSilence = false;
-  int _crossfadeSec = 0;
   double _baseVolume = 1.0;
   double _duck = 1.0;
-  double _fade = 1.0;
-  bool _fadeInArmed = false;
   bool _live = false;
-
-  // Equalizer state.
-  bool _eqEnabled = false;
-  List<double> _eqGains = const [];
-  int _eqGeneration = 0;
 
   @override
   EngineState get state => _state;
@@ -92,7 +88,7 @@ class StreamEngine implements PlaybackEngine {
   Stream<void> get advances => _advanceController.stream;
 
   /// Android equalizer, or `null` on platforms without support.
-  AndroidEqualizer? get equalizer => _equalizer;
+  AndroidEqualizer? get equalizer => _eq.equalizer;
 
   /// Subscribes to the player and applies the persisted [settings].
   ///
@@ -107,7 +103,9 @@ class StreamEngine implements PlaybackEngine {
 
   void _onStreamError(Object e, StackTrace st) {
     Log.w('StreamEngine', 'stream error', e);
-    _emit(_state.copyWith(status: EngineStatus.error, errorMessage: 'error'));
+    _emit(
+      _state.copyWith(status: EngineStatus.error, error: EngineError.generic),
+    );
   }
 
   Future<void> _init(AppSettings? settings) async {
@@ -173,8 +171,7 @@ class StreamEngine implements PlaybackEngine {
   @override
   Future<void> play(PlayableSource source, {bool gapless = false}) async {
     _live = SourceMapper.isLive(source);
-    _fade = 1.0;
-    _fadeInArmed = _crossfadeSec > 0 && !_live;
+    _fade.startSource(live: _live);
     _playlist.reset();
     _emit(
       _state.copyWith(
@@ -194,16 +191,18 @@ class StreamEngine implements PlaybackEngine {
       // Re-apply after every source change (live streams stay at 1x).
       await _reapplyPlaybackOptions();
       await _player.play();
-    } catch (e) {
-      Log.w('StreamEngine', 'play failed', e);
-      _emit(_state.copyWith(status: EngineStatus.error, errorMessage: 'error'));
+    } catch (e, st) {
+      Log.e('StreamEngine', 'play failed', e, st);
+      _emit(
+        _state.copyWith(status: EngineStatus.error, error: EngineError.generic),
+      );
       rethrow;
     }
   }
 
-  /// Publishes an error state (e.g. an i18n key) without touching the player.
-  void failWith(String message) {
-    _emit(_state.copyWith(status: EngineStatus.error, errorMessage: message));
+  /// Publishes an error state without touching the player.
+  void failWith(EngineError error) {
+    _emit(_state.copyWith(status: EngineStatus.error, error: error));
   }
 
   // ---------------------------------------------------------------------------
@@ -217,7 +216,7 @@ class StreamEngine implements PlaybackEngine {
   void _onIndexChanged(int? index) {
     if (!_playlist.handleIndexChange(index)) return;
     // The player moved on to the prefetched item by itself.
-    _fadeInArmed = _crossfadeSec > 0;
+    _fade.advanced();
     _emit(
       _state.copyWith(
         position: Duration.zero,
@@ -242,8 +241,7 @@ class StreamEngine implements PlaybackEngine {
   @override
   Future<void> stop() async {
     _playlist.reset();
-    _fadeInArmed = false;
-    _fade = 1.0;
+    _fade.reset();
     await _player.stop();
     await _applyVolume();
     _emit(EngineState(volume: _baseVolume, speed: _effectiveSpeed));
@@ -253,7 +251,7 @@ class StreamEngine implements PlaybackEngine {
   @override
   Future<void> seek(Duration position) async {
     // A manual seek cancels a pending fade-in; fade-out follows the position.
-    _fadeInArmed = false;
+    _fade.cancelFadeIn();
     await _player.seek(position);
     // Publish on the status stream too so the media session picks up the jump.
     _emit(_state.copyWith(position: position));
@@ -283,33 +281,18 @@ class StreamEngine implements PlaybackEngine {
   /// The fade is position-driven: volume ramps down over the last [seconds]
   /// of a track and ramps up over the first [seconds] of the next one, so
   /// there are no timers to cancel on seek/pause/stop.
-  void setCrossfade(int seconds) {
-    _crossfadeSec = math.max(0, seconds);
-    if (_crossfadeSec == 0) {
-      _fadeInArmed = false;
-      _fade = 1.0;
-      unawaited(_applyVolume());
-    } else {
-      _updateFade(_state.position);
-    }
-  }
+  void setCrossfade(int seconds) => _fade.setSeconds(
+    seconds,
+    position: _state.position,
+    duration: _state.duration,
+    live: _live,
+  );
 
-  void _updateFade(Duration position) {
-    final step = computeCrossfade(
-      position: position,
-      duration: _state.duration,
-      crossfadeSeconds: _crossfadeSec,
-      fadeInArmed: _fadeInArmed,
-      isLive: _live,
-    );
-    _fadeInArmed = step.fadeInArmed;
-    if (!shouldApplyFade(_fade, step.fade)) return;
-    _fade = step.fade;
-    unawaited(_applyVolume());
-  }
+  void _updateFade(Duration position) =>
+      _fade.update(position: position, duration: _state.duration, live: _live);
 
   Future<void> _applyVolume() async {
-    final volume = (_baseVolume * _duck * _fade).clamp(0.0, 1.0);
+    final volume = (_baseVolume * _duck * _fade.value).clamp(0.0, 1.0);
     try {
       await _player.setVolume(volume);
     } catch (e) {
@@ -359,15 +342,7 @@ class StreamEngine implements PlaybackEngine {
 
   /// Makes sure the equalizer is ready to receive settings. A no-op on
   /// platforms without an equalizer.
-  Future<void> ensureEqualizer() async {
-    final eq = _equalizer;
-    if (eq == null) return;
-    try {
-      await eq.setEnabled(_eqEnabled);
-    } catch (e) {
-      Log.w('StreamEngine', 'equalizer init failed', e);
-    }
-  }
+  Future<void> ensureEqualizer() => _eq.ensure();
 
   /// Applies the enabled flag and per-band [gains] (in dB, by band index).
   ///
@@ -376,37 +351,7 @@ class StreamEngine implements PlaybackEngine {
   Future<void> applyEqualizer({
     required bool enabled,
     required List<double> gains,
-  }) async {
-    final eq = _equalizer;
-    if (eq == null) return;
-    _eqEnabled = enabled;
-    _eqGains = List<double>.of(gains);
-    final generation = ++_eqGeneration;
-    try {
-      await eq.setEnabled(enabled);
-    } catch (e) {
-      Log.w('StreamEngine', 'equalizer enable failed', e);
-    }
-    unawaited(_applyEqualizerBands(eq, generation));
-  }
-
-  Future<void> _applyEqualizerBands(AndroidEqualizer eq, int generation) async {
-    try {
-      final params = await eq.parameters;
-      // Skip if newer settings arrived while waiting for the platform.
-      if (generation != _eqGeneration) return;
-      for (final band in params.bands) {
-        if (band.index >= _eqGains.length) continue;
-        final gain = _eqGains[band.index].clamp(
-          params.minDecibels,
-          params.maxDecibels,
-        );
-        await band.setGain(gain);
-      }
-    } catch (e) {
-      Log.w('StreamEngine', 'equalizer bands failed', e);
-    }
-  }
+  }) => _eq.apply(enabled: enabled, gains: gains);
 
   void _emit(EngineState next) {
     _state = next;

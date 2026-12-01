@@ -2,9 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wave/core/constants/app_constants.dart';
-import 'package:wave/app/di/provider_refs.dart';
-import 'package:wave/app/navigation/app_router.dart';
+import 'package:wave/core/di/core_providers.dart';
+import 'package:wave/core/navigation/route_transitions.dart';
 import 'package:wave/core/network/network_error.dart';
+import 'package:wave/core/utils/async_utils.dart';
 import 'package:wave/core/widgets/album_card.dart';
 import 'package:wave/core/widgets/artist_tile.dart';
 import 'package:wave/core/widgets/async_state_views.dart';
@@ -44,7 +45,10 @@ class _LibraryAsyncList<T> extends ConsumerWidget {
           return ListEmpty(
             text: 'emptyLibrary'.tr,
             actionText: 'addFolder'.tr,
-            onAction: () => ref.read(libraryActionsProvider).addFolder(),
+            onAction: () => unawaitedGuarded(
+              () => ref.read(libraryActionsProvider).addFolder(),
+              tag: 'Library',
+            ),
           );
         }
         return builder(items);
@@ -174,8 +178,9 @@ class LibraryPlaylistsView extends ConsumerWidget {
 
   Future<void> _create(BuildContext context, WidgetRef ref) async {
     final name = await promptPlaylistName(context);
-    if (name == null) return;
+    if (name == null || !context.mounted) return;
     await ref.read(libraryRepositoryProvider).createPlaylist(name);
+    if (!context.mounted) return;
     ref.invalidate(libraryPlaylistsProvider);
   }
 
@@ -194,7 +199,8 @@ class LibraryPlaylistsView extends ConsumerWidget {
             text: 'emptyPlaylists'.tr,
             icon: IconsaxPlusLinear.music_playlist,
             actionText: 'newPlaylist'.tr,
-            onAction: () => _create(context, ref),
+            onAction: () =>
+                unawaitedGuarded(() => _create(context, ref), tag: 'Library'),
           );
         }
         return ListView.builder(
@@ -204,7 +210,10 @@ class LibraryPlaylistsView extends ConsumerWidget {
               return ListTile(
                 leading: const Icon(IconsaxPlusLinear.add_circle),
                 title: Text('newPlaylist'.tr),
-                onTap: () => _create(context, ref),
+                onTap: () => unawaitedGuarded(
+                  () => _create(context, ref),
+                  tag: 'Library',
+                ),
               );
             }
             final p = playlists[i - 1];

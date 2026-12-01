@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wave/core/utils/async_utils.dart';
 import 'package:wave/core/audio/playback_controller.dart';
 import 'package:wave/core/navigation/app_routes.dart';
 import 'package:wave/core/widgets/item_actions_sheet.dart';
@@ -77,71 +80,81 @@ class PlayerActionRow extends ConsumerWidget {
   }
 
   void _more(BuildContext context, WidgetRef ref, PlayableSource source) {
-    showItemActionsSheet(
-      context: context,
-      title: source.displayTitle,
-      subtitle: source.displaySubtitle,
-      artworkUri: source.artworkUri,
-      artworkId: source.displayTitle,
-      actions: [
-        ActionTile(
-          icon: IconsaxPlusLinear.sound,
-          label: 'equalizer'.tr,
-          onTap: () => context.push(AppRoutes.equalizer),
-        ),
-        if (source is LocalTrackSource) ...[
+    unawaited(
+      showItemActionsSheet(
+        context: context,
+        title: source.displayTitle,
+        subtitle: source.displaySubtitle,
+        artworkUri: source.artworkUri,
+        artworkId: source.displayTitle,
+        actions: [
           ActionTile(
-            icon: IconsaxPlusLinear.music_playlist,
-            label: 'addToPlaylist'.tr,
-            onTap: () =>
-                showAddToPlaylistSheet(context, ref, [source.track.id]),
+            icon: IconsaxPlusLinear.sound,
+            label: 'equalizer'.tr,
+            onTap: () => unawaited(context.push<void>(AppRoutes.equalizer)),
           ),
-          if (source.track.album.isNotEmpty)
+          if (source is LocalTrackSource) ...[
             ActionTile(
-              icon: IconsaxPlusLinear.music_square,
-              label: 'goToAlbum'.tr,
-              onTap: () {
-                final router = GoRouter.of(context);
-                router
-                  ..pop()
-                  ..push(
-                    AppRoutes.albumPath(
-                      '${source.track.album}|${source.track.artist}'
-                          .toLowerCase(),
+              icon: IconsaxPlusLinear.music_playlist,
+              label: 'addToPlaylist'.tr,
+              onTap: () => unawaitedGuarded(
+                () => showAddToPlaylistSheet(context, ref, [source.track.id]),
+                tag: 'PlayerActions',
+              ),
+            ),
+            if (source.track.album.isNotEmpty)
+              ActionTile(
+                icon: IconsaxPlusLinear.music_square,
+                label: 'goToAlbum'.tr,
+                onTap: () {
+                  final router = GoRouter.of(context);
+                  router.pop();
+                  unawaited(
+                    router.push<void>(
+                      AppRoutes.albumPath(
+                        '${source.track.album}|${source.track.artist}'
+                            .toLowerCase(),
+                      ),
                     ),
                   );
-              },
-            ),
-          if (source.track.artist.isNotEmpty)
-            ActionTile(
-              icon: IconsaxPlusLinear.user,
-              label: 'goToArtist'.tr,
-              onTap: () {
-                final router = GoRouter.of(context);
-                router
-                  ..pop()
-                  ..push(
-                    AppRoutes.artistPath(source.track.artist.toLowerCase()),
+                },
+              ),
+            if (source.track.artist.isNotEmpty)
+              ActionTile(
+                icon: IconsaxPlusLinear.user,
+                label: 'goToArtist'.tr,
+                onTap: () {
+                  final router = GoRouter.of(context);
+                  router.pop();
+                  unawaited(
+                    router.push<void>(
+                      AppRoutes.artistPath(source.track.artist.toLowerCase()),
+                    ),
                   );
-              },
+                },
+              ),
+          ],
+          if (source is InternetRadioSource)
+            ActionTile(
+              icon: IconsaxPlusLinear.radio,
+              label: 'stationDetails'.tr,
+              onTap: () =>
+                  unawaited(showStationDetailSheet(context, source.station)),
             ),
-        ],
-        if (source is InternetRadioSource)
           ActionTile(
-            icon: IconsaxPlusLinear.radio,
-            label: 'stationDetails'.tr,
-            onTap: () => showStationDetailSheet(context, source.station),
+            icon: IconsaxPlusLinear.stop_circle,
+            label: 'stop'.tr,
+            isDestructive: true,
+            onTap: () {
+              unawaitedGuarded(
+                ref.read(playbackControllerProvider.notifier).stop,
+                tag: 'PlayerActions',
+              );
+              if (context.canPop()) context.pop();
+            },
           ),
-        ActionTile(
-          icon: IconsaxPlusLinear.stop_circle,
-          label: 'stop'.tr,
-          isDestructive: true,
-          onTap: () {
-            ref.read(playbackControllerProvider.notifier).stop();
-            if (context.canPop()) context.pop();
-          },
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

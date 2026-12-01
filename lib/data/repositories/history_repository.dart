@@ -48,4 +48,22 @@ class IsarHistoryRepository implements HistoryRepository {
   Future<void> clear() async {
     await _isar.writeTxn(() => _isar.historyDbs.clear());
   }
+
+  @override
+  PlayableSource? sourceFor(HistoryEntry entry) {
+    switch (entry.sourceKind) {
+      case 'remote':
+        return HistoryPayload.decodeRemote(entry.payloadJson);
+      case 'fm':
+        final khz = int.tryParse(entry.sourceId.replaceFirst('fm:', ''));
+        if (khz == null) return null;
+        final station = HistoryPayload.decodeFm(
+          entry.payloadJson,
+          frequencyKhz: khz,
+        );
+        return station == null ? null : FmSource(station);
+      default:
+        return null;
+    }
+  }
 }

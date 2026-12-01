@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:audio_metadata_reader/audio_metadata_reader.dart';
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:image/image.dart' as img;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -63,7 +64,8 @@ Uint8List downscaleArtwork(Uint8List bytes, {int maxEdge = artworkMaxEdge}) {
   final img.Image? decoded;
   try {
     decoded = img.decodeImage(bytes);
-  } catch (_) {
+  } catch (e) {
+    Log.w('LocalMediaScanner', 'artwork decode failed', e);
     return bytes;
   }
   if (decoded == null) return bytes;
@@ -145,14 +147,14 @@ class LocalMediaScanner {
     final files = <File>[];
     for (final folder in folders) {
       final dir = Directory(folder);
-      if (!dir.existsSync()) continue;
+      if (!await dir.exists()) continue;
       await for (final entity in dir.list(
         recursive: true,
         followLinks: false,
       )) {
         if (entity is! File) continue;
         final path = entity.path;
-        if (_isExcluded(path, excluded)) continue;
+        if (isExcluded(path, excluded)) continue;
         if (!_audioExtensions.contains(p.extension(path).toLowerCase())) {
           continue;
         }
@@ -163,7 +165,7 @@ class LocalMediaScanner {
     final artworkDir = Directory(
       p.join((await getApplicationSupportDirectory()).path, 'artwork'),
     );
-    if (!artworkDir.existsSync()) {
+    if (!await artworkDir.exists()) {
       await artworkDir.create(recursive: true);
     }
 
@@ -214,7 +216,9 @@ class LocalMediaScanner {
     );
   }
 
-  static bool _isExcluded(String path, List<String> excluded) {
+  /// True when [path] is an excluded folder or lives inside one.
+  @visibleForTesting
+  static bool isExcluded(String path, List<String> excluded) {
     for (final e in excluded) {
       if (e.isEmpty) continue;
       if (p.equals(e, path) || p.isWithin(e, path)) return true;

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:audio_service/audio_service.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:wave/core/audio/playback_engine.dart';
 import 'package:wave/core/audio/stream_engine.dart';
 import 'package:wave/core/network/validating_image_cache.dart';
@@ -12,22 +13,30 @@ import 'package:wave/domain/entities/playable_source.dart';
 class FmNoStreamException implements Exception {
   const FmNoStreamException();
 
-  /// i18n key describing the failure.
-  static const messageKey = 'fmNoStream';
-
   @override
-  String toString() => messageKey;
+  String toString() => EngineError.fmNoStream.messageKey;
 }
 
 /// audio_service handler that plays every source through [StreamEngine].
 class WaveAudioHandler extends BaseAudioHandler with SeekHandler {
-  WaveAudioHandler({required StreamEngine streamEngine})
-    : _stream = streamEngine {
-    _engineSub = _stream.stateStream.listen(_onEngineState);
+  WaveAudioHandler({
+    required StreamEngine streamEngine,
+    required this._artworkCache,
+  }) : _stream = streamEngine {
+    // Lives as long as the handler, which owns [_stream].
+    unawaited(
+      _stream.stateStream
+          .listen(
+            _onEngineState,
+            onError: (Object e, StackTrace st) =>
+                Log.e('WaveAudioHandler', 'engine state stream error', e, st),
+          )
+          .asFuture<void>(),
+    );
   }
 
   final StreamEngine _stream;
-  StreamSubscription<EngineState>? _engineSub;
+  final CacheManager _artworkCache;
 
   PlayableSource? _current;
   Duration? _lastPublishedDuration;
@@ -42,7 +51,6 @@ class WaveAudioHandler extends BaseAudioHandler with SeekHandler {
 
   /// The concrete just_audio engine (equalizer, ducking, gapless, crossfade).
   StreamEngine get streamEngine => _stream;
-  PlayableSource? get currentSource => _current;
 
   /// Starts [source]. With [gapless], track sources are loaded into a playlist
   /// so a following track can be appended via [setGaplessNext].
@@ -56,7 +64,7 @@ class WaveAudioHandler extends BaseAudioHandler with SeekHandler {
     if (source is FmSource) {
       final url = source.station.streamUrl;
       if (url == null || url.isEmpty) {
-        _stream.failWith(FmNoStreamException.messageKey);
+        _stream.failWith(EngineError.fmNoStream);
         throw const FmNoStreamException();
       }
     }
@@ -116,7 +124,7 @@ class WaveAudioHandler extends BaseAudioHandler with SeekHandler {
     );
   }
 
-  /// File artwork only — remote URLs are prefetched via [waveArtworkCache].
+  /// File artwork only — remote URLs are prefetched via the artwork cache.
   static Uri? _localArtUri(Uri? uri) {
     if (uri == null) return null;
     if (uri.isScheme('file')) return uri;
@@ -127,7 +135,7 @@ class WaveAudioHandler extends BaseAudioHandler with SeekHandler {
     final uri = source.artworkUri;
     if (uri == null || !isDecodableNetworkImageUri(uri)) return;
     try {
-      final file = await waveArtworkCache
+      final file = await _artworkCache
           .getSingleFile(uri.toString())
           .timeout(const Duration(seconds: 10));
       if (_current?.key != source.key) return;
@@ -239,17 +247,15 @@ class WaveAudioHandler extends BaseAudioHandler with SeekHandler {
       return;
     }
   }
-
-  Future<void> disposeEngines() async {
-    await _engineSub?.cancel();
-    await _stream.dispose();
-  }
 }
 
 /// Creates and initializes [WaveAudioHandler] with the stream engine.
-Future<WaveAudioHandler> createWaveAudioHandler({AppSettings? settings}) async {
+Future<WaveAudioHandler> createWaveAudioHandler({
+  required CacheManager artworkCache,
+  AppSettings? settings,
+}) async {
   // The engine builds its equalizer + AudioPipeline before the AudioPlayer.
   final stream = StreamEngine();
   await stream.init(settings: settings);
-  return WaveAudioHandler(streamEngine: stream);
+  return WaveAudioHandler(streamEngine: stream, artworkCache: artworkCache);
 }
