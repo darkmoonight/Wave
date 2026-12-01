@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!--
+      NOTE: Dart's dart:io HttpClient ignores this config entirely; it only
+      applies to Android platform networking (ExoPlayer, WebView, etc.).
+      Cleartext is kept enabled because many radio streams still use HTTP.
+    -->
+    <!-- Allow cleartext for radio streams that still use HTTP -->
+    <base-config cleartextTrafficPermitted="true" />
+
+    <!-- Force HTTPS for known API / discovery hosts -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="false">api.audius.co</domain>
+        <domain includeSubdomains="false">discoveryprovider.audius.co</domain>
+        <domain includeSubdomains="true">audius.co</domain>
+        <domain includeSubdomains="true">radio-browser.info</domain>
+    </domain-config>
+</network-security-config>

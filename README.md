@@ -1,17 +1,29 @@
-# wave
+# Wave
 
-A new Flutter project.
+Local music, internet radio, and FM player for Flutter.
 
-## Getting Started
+## Architecture
 
-This project is a starting point for a Flutter application.
+Clean Architecture layers mirrored from Rain:
 
-A few resources to get you started if this is your first Flutter project:
+- `lib/core` — theme, DI, navigation, audio engines, bootstrap
+- `lib/domain` — entities and repository interfaces
+- `lib/data` — Isar models, API stubs, repository implementations
+- `lib/features` — UI by feature (shell, library, radio, fm, online, player, settings)
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Playback is unified via `PlayableSource` and routed through `WaveAudioHandler`
+to either `StreamEngine` (just_audio) or `FmEngine` (native Android FM channel).
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Stage 1 (current)
+
+Scaffold with theming, onboarding, 4-tab shell, mini player, now playing,
+audio interfaces, Isar schemas, and MusicProvider / FM stubs.
+
+## Run
+
+```bash
+flutter pub get
+dart run slang
+dart run build_runner build
+flutter run
+```

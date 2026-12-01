@@ -1,0 +1,245 @@
+import 'package:flutter/services.dart';
+import 'package:material_color_utilities/material_color_utilities.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:wave/core/constants/app_constants.dart';
+import 'package:wave/core/theme/app_font.dart';
+import 'package:wave/core/theme/color_palette.dart';
+
+final ThemeData baseLight = ThemeData.light(useMaterial3: true);
+final ThemeData baseDark = ThemeData.dark(useMaterial3: true);
+
+const _noSplashFactory = NoSplash.splashFactory;
+const _transparentOverlay = WidgetStatePropertyAll<Color>(Colors.transparent);
+
+ButtonStyle _noSplashButtonStyle() => const ButtonStyle(
+  splashFactory: _noSplashFactory,
+  overlayColor: _transparentOverlay,
+);
+
+const Color oledColor = Colors.black;
+
+ThemeData lightTheme(
+  Color? color,
+  ColorScheme? colorScheme,
+  bool edgeToEdgeAvailable, {
+  String appFont = AppFont.defaultId,
+}) => _buildTheme(
+  baseTheme: baseLight,
+  brightness: Brightness.light,
+  color: color,
+  colorScheme: colorScheme,
+  edgeToEdgeAvailable: edgeToEdgeAvailable,
+  appFont: appFont,
+);
+
+ThemeData darkTheme(
+  Color? color,
+  ColorScheme? colorScheme,
+  bool edgeToEdgeAvailable, {
+  String appFont = AppFont.defaultId,
+}) => _buildTheme(
+  baseTheme: baseDark,
+  brightness: Brightness.dark,
+  color: color,
+  colorScheme: colorScheme,
+  edgeToEdgeAvailable: edgeToEdgeAvailable,
+  appFont: appFont,
+);
+
+ColorScheme _harmonizeColorScheme(ColorScheme scheme) {
+  Color harmonize(Color color) =>
+      Color(Blend.harmonize(color.toARGB32(), scheme.primary.toARGB32()));
+
+  return scheme.copyWith(
+    error: harmonize(scheme.error),
+    onError: harmonize(scheme.onError),
+    errorContainer: harmonize(scheme.errorContainer),
+    onErrorContainer: harmonize(scheme.onErrorContainer),
+  );
+}
+
+ThemeData _buildTheme({
+  required ThemeData baseTheme,
+  required Brightness brightness,
+  required Color? color,
+  required ColorScheme? colorScheme,
+  required bool edgeToEdgeAvailable,
+  required String appFont,
+}) {
+  final harmonizedColorScheme = colorScheme == null
+      ? null
+      : _harmonizeColorScheme(
+          colorScheme.copyWith(
+            brightness: brightness,
+            surface: baseTheme.colorScheme.surface,
+          ),
+        );
+
+  return baseTheme.copyWith(
+    brightness: brightness,
+    colorScheme: harmonizedColorScheme,
+    textTheme: AppFont.textTheme(appFont, baseTheme.textTheme),
+    primaryTextTheme: AppFont.textTheme(appFont, baseTheme.primaryTextTheme),
+    splashFactory: _noSplashFactory,
+    splashColor: Colors.transparent,
+    highlightColor: Colors.transparent,
+    hoverColor: Colors.transparent,
+    focusColor: Colors.transparent,
+    textButtonTheme: TextButtonThemeData(style: _noSplashButtonStyle()),
+    filledButtonTheme: FilledButtonThemeData(style: _noSplashButtonStyle()),
+    outlinedButtonTheme: OutlinedButtonThemeData(style: _noSplashButtonStyle()),
+    elevatedButtonTheme: ElevatedButtonThemeData(style: _noSplashButtonStyle()),
+    iconButtonTheme: IconButtonThemeData(style: _noSplashButtonStyle()),
+    listTileTheme: const ListTileThemeData(enableFeedback: false),
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      splashColor: Colors.transparent,
+      focusColor: Colors.transparent,
+      hoverColor: Colors.transparent,
+      highlightElevation: 0,
+    ),
+    appBarTheme: _buildAppBarTheme(
+      color,
+      harmonizedColorScheme,
+      edgeToEdgeAvailable,
+      brightness,
+    ),
+    primaryColor: color,
+    canvasColor: color,
+    scaffoldBackgroundColor: color,
+    chipTheme: _buildChipTheme(color, harmonizedColorScheme),
+    cardTheme: _buildCardTheme(color, harmonizedColorScheme),
+    bottomSheetTheme: _buildBottomSheetTheme(color, harmonizedColorScheme),
+    navigationRailTheme: baseTheme.navigationRailTheme.copyWith(
+      backgroundColor: color,
+    ),
+    navigationBarTheme: _buildNavigationBarTheme(color, harmonizedColorScheme),
+    inputDecorationTheme: _buildInputDecorationTheme(baseTheme),
+  );
+}
+
+AppBarTheme _buildAppBarTheme(
+  Color? color,
+  ColorScheme? colorScheme,
+  bool edgeToEdgeAvailable,
+  Brightness brightness,
+) => AppBarTheme(
+  backgroundColor: color,
+  foregroundColor: colorScheme?.onSurface,
+  shadowColor: Colors.transparent,
+  surfaceTintColor: Colors.transparent,
+  elevation: 0,
+  systemOverlayStyle: SystemUiOverlayStyle(
+    statusBarIconBrightness: brightness == Brightness.light
+        ? Brightness.dark
+        : Brightness.light,
+    statusBarColor: Colors.transparent,
+    systemStatusBarContrastEnforced: false,
+    systemNavigationBarContrastEnforced: false,
+    systemNavigationBarDividerColor: Colors.transparent,
+    systemNavigationBarIconBrightness: brightness == Brightness.light
+        ? Brightness.dark
+        : Brightness.light,
+    systemNavigationBarColor: edgeToEdgeAvailable
+        ? Colors.transparent
+        : colorScheme?.surface,
+  ),
+);
+
+ChipThemeData _buildChipTheme(Color? color, ColorScheme? colorScheme) =>
+    ChipThemeData(
+      side: BorderSide.none,
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: color == oledColor
+          ? Colors.transparent
+          : colorScheme?.surfaceTint,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+      shadowColor: Colors.transparent,
+    );
+
+CardThemeData _buildCardTheme(Color? color, ColorScheme? colorScheme) =>
+    CardThemeData(
+      color: color,
+      surfaceTintColor: color == oledColor
+          ? Colors.transparent
+          : colorScheme?.surfaceTint,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppConstants.borderRadiusXLarge),
+      ),
+      shadowColor: Colors.transparent,
+    );
+
+BottomSheetThemeData _buildBottomSheetTheme(
+  Color? color,
+  ColorScheme? colorScheme,
+) => BottomSheetThemeData(
+  backgroundColor: color,
+  surfaceTintColor: color == oledColor
+      ? Colors.transparent
+      : colorScheme?.surfaceTint,
+);
+
+NavigationBarThemeData _buildNavigationBarTheme(
+  Color? color,
+  ColorScheme? colorScheme,
+) => NavigationBarThemeData(
+  backgroundColor: color,
+  surfaceTintColor: color == oledColor
+      ? Colors.transparent
+      : colorScheme?.surfaceTint,
+  overlayColor: _transparentOverlay,
+  labelTextStyle: WidgetStateProperty.all(
+    const TextStyle(overflow: TextOverflow.ellipsis, fontSize: 12),
+  ),
+);
+
+InputDecorationTheme _buildInputDecorationTheme(ThemeData baseTheme) =>
+    InputDecorationTheme(
+      labelStyle: WidgetStateTextStyle.resolveWith(
+        (Set<WidgetState> states) => const TextStyle(fontSize: 14),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppConstants.borderRadiusXLarge),
+        borderSide: BorderSide(color: baseTheme.disabledColor),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppConstants.borderRadiusXLarge),
+        borderSide: BorderSide(color: baseTheme.disabledColor),
+      ),
+    );
+
+typedef AppThemes = ({ThemeData light, ThemeData dark});
+
+AppThemes resolveAppThemes({
+  required bool materialColor,
+  required bool amoledTheme,
+  required String colorPalette,
+  required ColorScheme? lightDynamic,
+  required ColorScheme? darkDynamic,
+  required bool edgeToEdgeAvailable,
+  required String appFont,
+}) {
+  final font = AppFont.resolve(appFont);
+  final palette = AppColorPalette.of(colorPalette);
+  final paletteLight = palette.lightScheme();
+  final paletteDark = palette.darkScheme();
+
+  ThemeData buildLight(Color? color, ColorScheme? scheme) =>
+      lightTheme(color, scheme, edgeToEdgeAvailable, appFont: font);
+
+  ThemeData buildDark(Color? color, ColorScheme? scheme) =>
+      darkTheme(color, scheme, edgeToEdgeAvailable, appFont: font);
+
+  final light = materialColor && lightDynamic != null
+      ? buildLight(lightDynamic.surface, lightDynamic)
+      : buildLight(paletteLight.surface, paletteLight);
+
+  final dark = amoledTheme
+      ? (materialColor && darkDynamic != null
+            ? buildDark(oledColor, darkDynamic)
+            : buildDark(oledColor, paletteDark))
+      : materialColor && darkDynamic != null
+      ? buildDark(darkDynamic.surface, darkDynamic)
+      : buildDark(paletteDark.surface, paletteDark);
+
+  return (light: light, dark: dark);
+}
