@@ -69,6 +69,7 @@ class MeteredGuard {
   }
 }
 
+/// Guard that asks before streaming over metered data; see [MeteredGuard].
 final meteredGuardProvider = Provider<MeteredGuard>(
   (ref) => MeteredGuard(connectivity: ref.watch(connectivityProvider)),
 );

@@ -1,3 +1,4 @@
+/// One playback history row for a track, radio station, or FM frequency.
 class HistoryEntry {
   const HistoryEntry({
     required this.id,

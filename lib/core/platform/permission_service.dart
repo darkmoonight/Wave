@@ -41,6 +41,7 @@ class PermissionService {
   }
 }
 
+/// Provides the [PermissionService].
 final permissionServiceProvider = Provider<PermissionService>(
   (ref) => const PermissionService(),
 );

@@ -30,6 +30,7 @@ PageRouteBuilder<T> slideRoute<T>({
   );
 }
 
+/// Navigation shortcuts using the app's slide transitions.
 extension RouteTransitionsNavigation on BuildContext {
   /// Pushes a secondary [page] with a horizontal slide.
   Future<T?> pushRouteSide<T>(Widget page) =>

@@ -31,6 +31,7 @@ final _routerRefreshProvider = Provider<ValueNotifier<int>>((ref) {
 /// show dialogs above whatever route is visible.
 final rootNavigatorKey = GlobalKey<NavigatorState>();
 
+/// App [GoRouter]; re-evaluates redirects when settings change.
 final appRouterProvider = Provider<GoRouter>((ref) {
   final refresh = ref.watch(_routerRefreshProvider);
 
@@ -104,6 +105,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   );
 });
 
+/// Returns the redirect target for [path]: onboarding until it is completed, then home.
+/// Returns null when no redirect is needed.
 String? resolveAppRedirect(AppSettings settings, String path) {
   if (!settings.onboard) {
     return path == AppRoutes.onboarding ? null : AppRoutes.onboarding;

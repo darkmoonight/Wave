@@ -4,12 +4,15 @@ import 'package:wave/core/di/core_providers.dart';
 import 'package:wave/core/settings/settings_persistence.dart';
 import 'package:wave/i18n/tr.dart';
 
+/// Current [ThemeMode], derived from `AppSettings.theme`.
 final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
   ThemeModeNotifier.new,
 );
 
+/// Localized label for a stored theme key; `system` when null.
 String themePreferenceLabel(String? themeKey) => (themeKey ?? 'system').tr;
 
+/// Maps the persisted theme key to a [ThemeMode].
 class ThemeModeNotifier extends Notifier<ThemeMode> {
   @override
   ThemeMode build() =>

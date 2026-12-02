@@ -7,6 +7,7 @@ import 'package:wave/domain/entities/playable_source.dart';
 import 'package:wave/domain/entities/radio_station.dart';
 import 'package:wave/i18n/tr.dart';
 
+/// Flag emoji for an ISO 3166-1 alpha-2 [countryCode]; a globe when missing or invalid.
 String countryFlagEmoji(String? countryCode) {
   if (countryCode == null || countryCode.length != 2) return '🌐';
   final cc = countryCode.toUpperCase();
@@ -15,6 +16,7 @@ String countryFlagEmoji(String? countryCode) {
   return String.fromCharCodes([a, b]);
 }
 
+/// List row for an internet radio station with a now-playing indicator.
 class StationTile extends StatelessWidget {
   const StationTile({
     super.key,

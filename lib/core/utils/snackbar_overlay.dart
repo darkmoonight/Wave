@@ -31,6 +31,7 @@ class SnackBarOverlay {
   }
 }
 
+/// Message, severity, and optional tap action for the global toast overlay.
 class SnackBarData {
   final String message;
   final bool isError;
@@ -47,6 +48,7 @@ class SnackBarData {
   });
 }
 
+/// Renders the current [SnackBarData] above the app; place once near the root.
 class SnackBarOverlayWidget extends StatelessWidget {
   const SnackBarOverlayWidget({super.key});
 

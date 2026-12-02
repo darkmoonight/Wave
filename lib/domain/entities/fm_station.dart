@@ -2,6 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'fm_station.freezed.dart';
 
+/// FM frequency with optional RDS data and a bound stream URL.
 @freezed
 abstract class FmStation with _$FmStation {
   const factory FmStation({

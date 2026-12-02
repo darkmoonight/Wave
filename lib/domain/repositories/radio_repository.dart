@@ -3,6 +3,7 @@ import 'package:wave/domain/entities/radio_language.dart';
 import 'package:wave/domain/entities/radio_station.dart';
 import 'package:wave/domain/entities/radio_tag.dart';
 
+/// Internet radio browsing, search, favorites, and history.
 abstract interface class RadioRepository {
   Future<List<RadioStation>> topStations({int limit = 50});
   Future<List<RadioStation>> search(String query, {int limit = 50});

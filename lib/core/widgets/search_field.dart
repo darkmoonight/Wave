@@ -4,6 +4,7 @@ import 'package:wave/core/constants/app_constants.dart';
 import 'package:wave/core/utils/responsive_utils.dart';
 import 'package:wave/i18n/tr.dart';
 
+/// Rounded search input with a clear button.
 class SearchField extends StatelessWidget {
   const SearchField({
     super.key,

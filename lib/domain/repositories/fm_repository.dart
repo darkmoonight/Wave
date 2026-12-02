@@ -1,7 +1,9 @@
 import 'package:wave/domain/entities/fm_station.dart';
 
+/// How FM can be played: hardware tuner, stream fallback, or not at all.
 enum FmCapability { hardware, streamFallback, unsupported }
 
+/// FM tuner access, presets, and RDS updates.
 abstract interface class FmRepository {
   Future<FmCapability> capability();
   Future<bool> isHeadsetConnected();

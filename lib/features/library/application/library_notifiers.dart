@@ -19,6 +19,7 @@ import 'package:wave/domain/entities/track.dart';
 // Sorting helpers (persisted as `field` or `field:desc`)
 // ---------------------------------------------------------------------------
 
+/// Parses a stored sort string into a [SortOption]; falls back to defaults on bad input.
 SortOption parseSortOption(String raw) {
   final parts = raw.split(':');
   final field = SortField.values.firstWhere(
@@ -28,11 +29,13 @@ SortOption parseSortOption(String raw) {
   return SortOption(field: field, ascending: parts.length < 2);
 }
 
+/// Serializes [option] for storage in settings.
 String encodeSortOption(SortOption option) =>
     option.ascending ? option.field.name : '${option.field.name}:desc';
 
 int _cmp(String a, String b) => a.toLowerCase().compareTo(b.toLowerCase());
 
+/// Returns [tracks] sorted by [option].
 List<Track> sortTracks(List<Track> tracks, SortOption option) {
   final list = List<Track>.of(tracks);
   switch (option.field) {
@@ -55,6 +58,7 @@ List<Track> sortTracks(List<Track> tracks, SortOption option) {
   return option.ascending ? list : list.reversed.toList();
 }
 
+/// Returns [albums] sorted by [option].
 List<Album> sortAlbums(List<Album> albums, SortOption option) {
   final list = List<Album>.of(albums);
   switch (option.field) {
@@ -72,6 +76,7 @@ List<Album> sortAlbums(List<Album> albums, SortOption option) {
 // Library data providers
 // ---------------------------------------------------------------------------
 
+/// All indexed local tracks.
 final libraryTracksProvider = FutureProvider<List<Track>>(
   (ref) => ref.watch(libraryRepositoryProvider).getTracks(),
 );
@@ -83,20 +88,24 @@ final sortedTracksProvider = FutureProvider<List<Track>>((ref) async {
   return sortTracks(tracks, parseSortOption(sort));
 });
 
+/// Albums sorted by `settings.albumSort`.
 final libraryAlbumsProvider = FutureProvider<List<Album>>((ref) async {
   final albums = await ref.watch(libraryRepositoryProvider).getAlbums();
   final sort = ref.watch(settingsProvider.select((s) => s.albumSort));
   return sortAlbums(albums, parseSortOption(sort));
 });
 
+/// Artists derived from the library.
 final libraryArtistsProvider = FutureProvider<List<Artist>>(
   (ref) => ref.watch(libraryRepositoryProvider).getArtists(),
 );
 
+/// Genres with track counts.
 final libraryGenresProvider = FutureProvider<List<GenreBucket>>(
   (ref) => ref.watch(libraryRepositoryProvider).getGenres(),
 );
 
+/// Scanned folders with track counts.
 final libraryFoldersProvider = FutureProvider<List<LibraryFolder>>(
   (ref) => ref.watch(libraryRepositoryProvider).getFolders(),
 );
@@ -124,28 +133,33 @@ final libraryFolderTotalsProvider = Provider.autoDispose<Map<String, int>>((
   };
 });
 
+/// User playlists.
 final libraryPlaylistsProvider = FutureProvider<List<Playlist>>(
   (ref) => ref.watch(libraryRepositoryProvider).getPlaylists(),
 );
 
+/// Tracks for an album id; cached briefly after last listener.
 final albumTracksProvider = FutureProvider.autoDispose
     .family<List<Track>, String>((ref, id) {
       ref.cacheFor(const Duration(seconds: 60));
       return ref.watch(libraryRepositoryProvider).getTracksForAlbum(id);
     });
 
+/// Tracks for an artist id; cached briefly after last listener.
 final artistTracksProvider = FutureProvider.autoDispose
     .family<List<Track>, String>((ref, id) {
       ref.cacheFor(const Duration(seconds: 60));
       return ref.watch(libraryRepositoryProvider).getTracksForArtist(id);
     });
 
+/// Tracks for a genre name; cached briefly after last listener.
 final genreTracksProvider = FutureProvider.autoDispose
     .family<List<Track>, String>((ref, genre) {
       ref.cacheFor(const Duration(seconds: 60));
       return ref.watch(libraryRepositoryProvider).getTracksForGenre(genre);
     });
 
+/// Tracks under a folder path; cached briefly after last listener.
 final folderTracksProvider = FutureProvider.autoDispose
     .family<List<Track>, String>((ref, path) {
       ref.cacheFor(const Duration(seconds: 60));
@@ -196,6 +210,7 @@ final playlistTracksProvider = FutureProvider.autoDispose
       ];
     });
 
+/// Local track search by query; empty for a blank query.
 final librarySearchProvider = FutureProvider.autoDispose
     .family<List<Track>, String>((ref, query) {
       ref.cacheFor(const Duration(seconds: 60));
@@ -224,6 +239,7 @@ class LibraryOverview {
   final List<Track> recentlyAdded;
 }
 
+/// Counts and shelves for the library Overview tab.
 final libraryOverviewProvider = FutureProvider<LibraryOverview>((ref) async {
   final repo = ref.watch(libraryRepositoryProvider);
   final (counts, shelves) = await (
@@ -276,6 +292,7 @@ void invalidateLibrary(Ref ref) {
 // Scan progress
 // ---------------------------------------------------------------------------
 
+/// Library scan status: running flag, latest progress, and error.
 class ScanState {
   const ScanState({this.scanning = false, this.progress, this.error});
 
@@ -284,10 +301,12 @@ class ScanState {
   final Object? error;
 }
 
+/// Provider for [ScanProgressNotifier].
 final scanProgressProvider = NotifierProvider<ScanProgressNotifier, ScanState>(
   ScanProgressNotifier.new,
 );
 
+/// Runs library scans and publishes their [ScanState]; cancels on dispose.
 class ScanProgressNotifier extends Notifier<ScanState> {
   StreamSubscription<ScanProgress>? _sub;
   Completer<void>? _completer;

@@ -35,6 +35,7 @@ class HistoryRecorder {
   }
 }
 
+/// [HistoryRecorder] wired to the history, library, and radio repositories.
 final historyRecorderProvider = Provider<HistoryRecorder>((ref) {
   return HistoryRecorder(
     history: ref.watch(historyRepositoryProvider),

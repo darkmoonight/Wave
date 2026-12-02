@@ -6,6 +6,7 @@ import 'package:wave/domain/entities/history_entry.dart';
 import 'package:wave/domain/entities/playable_source.dart';
 import 'package:wave/domain/repositories/history_repository.dart';
 
+/// Isar-backed [HistoryRepository].
 class IsarHistoryRepository implements HistoryRepository {
   IsarHistoryRepository(this._isar);
 

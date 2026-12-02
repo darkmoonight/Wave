@@ -35,12 +35,14 @@ InternetConnection _createIpProbeConnection() {
   );
 }
 
+/// Platform connectivity plugin instance.
 final connectivityProvider = Provider<Connectivity>((ref) => Connectivity());
 
 /// Reachability probe: resolves `true` when the internet is reachable.
 /// Override in tests to drive [isOnlineProvider] without sockets.
 typedef InternetProbe = Future<bool> Function();
 
+/// Default [InternetProbe] using IP-based connection checks.
 final internetProbeProvider = Provider<InternetProbe>((ref) {
   final internet = _createIpProbeConnection();
   ref.onDispose(internet.dispose);
@@ -49,7 +51,6 @@ final internetProbeProvider = Provider<InternetProbe>((ref) {
 
 /// Live online/offline status. Emits `false` immediately when every interface
 /// is `none`, otherwise re-probes internet reachability. Distinct values only.
-
 final isOnlineProvider = StreamProvider<bool>((ref) {
   final connectivity = ref.watch(connectivityProvider);
   final probe = ref.watch(internetProbeProvider);

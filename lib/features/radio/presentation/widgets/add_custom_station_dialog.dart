@@ -13,6 +13,7 @@ Future<void> showAddCustomStationDialog(BuildContext context) =>
       builder: (_) => const AddCustomStationDialog(),
     );
 
+/// Dialog for adding a custom radio station by stream URL.
 class AddCustomStationDialog extends ConsumerStatefulWidget {
   const AddCustomStationDialog({super.key});
 

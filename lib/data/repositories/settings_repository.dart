@@ -4,6 +4,7 @@ import 'package:wave/data/models/db.dart';
 import 'package:wave/domain/entities/app_settings.dart';
 import 'package:wave/domain/repositories/settings_repository.dart';
 
+/// Isar-backed [SettingsRepository].
 class IsarSettingsRepository implements SettingsRepository {
   IsarSettingsRepository(this._isar);
 

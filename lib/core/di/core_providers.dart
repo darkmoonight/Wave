@@ -17,30 +17,37 @@ final initialSettingsProvider = Provider<AppSettings>((ref) {
   throw UnimplementedError('override in app');
 });
 
+/// Settings persistence; overridden in `appOverrides`.
 final settingsRepositoryProvider = Provider<SettingsRepository>((ref) {
   throw UnimplementedError('override in app');
 });
 
+/// Local library storage and scanning; overridden in `appOverrides`.
 final libraryRepositoryProvider = Provider<LibraryRepository>((ref) {
   throw UnimplementedError('override in app');
 });
 
+/// Playback history storage; overridden in `appOverrides`.
 final historyRepositoryProvider = Provider<HistoryRepository>((ref) {
   throw UnimplementedError('override in app');
 });
 
+/// Internet radio catalog and favorites; overridden in `appOverrides`.
 final radioRepositoryProvider = Provider<RadioRepository>((ref) {
   throw UnimplementedError('override in app');
 });
 
+/// Online music catalog across providers; overridden in `appOverrides`.
 final musicCatalogRepositoryProvider = Provider<MusicCatalogRepository>((ref) {
   throw UnimplementedError('override in app');
 });
 
+/// FM tuner / stream fallback access; overridden in `appOverrides`.
 final fmRepositoryProvider = Provider<FmRepository>((ref) {
   throw UnimplementedError('override in app');
 });
 
+/// System audio handler created at startup; overridden in `appOverrides`.
 final audioHandlerProvider = Provider<WaveAudioHandler>((ref) {
   throw UnimplementedError('override in app');
 });

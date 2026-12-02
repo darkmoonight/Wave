@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:wave/features/settings/presentation/widgets/settings_tile.dart';
 
+/// Settings tile with a trailing switch.
 class SettingsSwitchTile extends StatelessWidget {
   const SettingsSwitchTile({
     super.key,

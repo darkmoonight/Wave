@@ -47,6 +47,7 @@ class OnboardingController extends Notifier<OnboardingState> {
   }
 }
 
+/// Provider for [OnboardingController]; disposed with the onboarding flow.
 final onboardingControllerProvider =
     NotifierProvider.autoDispose<OnboardingController, OnboardingState>(
       OnboardingController.new,

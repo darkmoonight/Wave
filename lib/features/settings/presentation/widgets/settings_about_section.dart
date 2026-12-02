@@ -10,6 +10,7 @@ import 'package:wave/features/settings/presentation/view/app_license_page.dart';
 import 'package:wave/features/settings/presentation/widgets/settings_section.dart';
 import 'package:wave/features/settings/presentation/widgets/settings_tile.dart';
 
+/// Settings section with licenses, the project link, and the app version.
 class SettingsAboutSection extends ConsumerWidget {
   const SettingsAboutSection({super.key});
 

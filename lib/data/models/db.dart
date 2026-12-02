@@ -48,6 +48,7 @@ class Settings {
   List<double> equalizerBands = [];
 }
 
+/// Isar collection for a library or provider track, unique by `trackId`.
 @collection
 class TrackDb {
   Id id = Isar.autoIncrement;
@@ -72,6 +73,7 @@ class TrackDb {
   DateTime? lastPlayedAt;
 }
 
+/// Isar collection for a saved internet radio station, unique by `uuid`.
 @collection
 class StationDb {
   Id id = Isar.autoIncrement;
@@ -97,6 +99,7 @@ class StationDb {
   DateTime? lastPlayedAt;
 }
 
+/// Isar collection for an FM preset, unique by `frequencyKhz`.
 @collection
 class FmPresetDb {
   Id id = Isar.autoIncrement;
@@ -112,6 +115,7 @@ class FmPresetDb {
   DateTime? savedAt;
 }
 
+/// Isar collection for a user playlist storing ordered track ids.
 @collection
 class PlaylistDb {
   Id id = Isar.autoIncrement;
@@ -125,6 +129,7 @@ class PlaylistDb {
   DateTime? updatedAt;
 }
 
+/// Isar collection for one playback history entry.
 @collection
 class HistoryDb {
   Id id = Isar.autoIncrement;

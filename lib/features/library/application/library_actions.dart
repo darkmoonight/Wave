@@ -92,6 +92,7 @@ class LibraryActions {
   }
 }
 
+/// Provider for [LibraryActions].
 final libraryActionsProvider = Provider<LibraryActions>(LibraryActions.new);
 
 /// Opens the long-press / overflow actions for a track.

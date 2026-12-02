@@ -1,8 +1,10 @@
 import 'package:wave/core/audio/playback_engine.dart';
 import 'package:wave/domain/entities/playable_source.dart';
 
+/// Queue repeat behavior: none, current track, or whole queue.
 enum PlaybackRepeatMode { off, one, all }
 
+/// Immutable playback state shown by the UI: source, queue, modes, and engine snapshot.
 class PlaybackUiState {
   const PlaybackUiState({
     this.source,

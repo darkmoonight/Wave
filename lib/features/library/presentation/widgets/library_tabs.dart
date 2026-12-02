@@ -57,6 +57,7 @@ class _LibraryAsyncList<T> extends ConsumerWidget {
   }
 }
 
+/// Library Tracks tab.
 class LibraryTracksView extends ConsumerWidget {
   const LibraryTracksView({super.key});
 
@@ -68,6 +69,7 @@ class LibraryTracksView extends ConsumerWidget {
   );
 }
 
+/// Library Albums tab.
 class LibraryAlbumsView extends ConsumerWidget {
   const LibraryAlbumsView({super.key});
 
@@ -112,6 +114,7 @@ class LibraryAlbumsView extends ConsumerWidget {
   }
 }
 
+/// Library Artists tab.
 class LibraryArtistsView extends ConsumerWidget {
   const LibraryArtistsView({super.key});
 
@@ -129,6 +132,7 @@ class LibraryArtistsView extends ConsumerWidget {
   );
 }
 
+/// Library Genres tab.
 class LibraryGenresView extends ConsumerWidget {
   const LibraryGenresView({super.key});
 
@@ -151,6 +155,7 @@ class LibraryGenresView extends ConsumerWidget {
   );
 }
 
+/// Library Folders tab.
 class LibraryFoldersView extends ConsumerWidget {
   const LibraryFoldersView({super.key});
 
@@ -173,6 +178,7 @@ class LibraryFoldersView extends ConsumerWidget {
   );
 }
 
+/// Library Playlists tab.
 class LibraryPlaylistsView extends ConsumerWidget {
   const LibraryPlaylistsView({super.key});
 

@@ -63,6 +63,7 @@ class EqualizerController {
   }
 }
 
+/// Equalizer controller bound to the stream engine's equalizer.
 final equalizerControllerProvider = Provider<EqualizerController>((ref) {
   final engine = ref.watch(audioHandlerProvider).streamEngine;
   return EqualizerController(engine.equalizer);

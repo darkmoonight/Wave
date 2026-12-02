@@ -4,6 +4,7 @@ import 'package:wave/core/widgets/artwork_image.dart';
 import 'package:wave/domain/entities/album.dart';
 import 'package:wave/i18n/display_names.dart';
 
+/// Grid card with artwork, title, and artist for an album.
 class AlbumCard extends StatelessWidget {
   const AlbumCard({
     super.key,

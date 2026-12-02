@@ -5,6 +5,7 @@ import 'package:wave/features/library/application/library_notifiers.dart';
 import 'package:wave/features/library/presentation/widgets/track_collection_screen.dart';
 import 'package:wave/i18n/display_names.dart';
 
+/// Artist detail with its tracks.
 class ArtistDetailScreen extends ConsumerWidget {
   const ArtistDetailScreen({super.key, required this.artistId});
 

@@ -32,6 +32,7 @@ sealed class PlayableSource {
   String get key;
 }
 
+/// Track stored on this device.
 class LocalTrackSource extends PlayableSource {
   const LocalTrackSource(this.track);
 
@@ -50,6 +51,7 @@ class LocalTrackSource extends PlayableSource {
   String get key => 'local:${track.id}';
 }
 
+/// Track streamed from an online [providerId].
 class RemoteTrackSource extends PlayableSource {
   const RemoteTrackSource(this.track, {required this.providerId});
 
@@ -69,6 +71,7 @@ class RemoteTrackSource extends PlayableSource {
   String get key => 'remote:$providerId:${track.id}';
 }
 
+/// Internet radio station played by the stream engine.
 class InternetRadioSource extends PlayableSource {
   const InternetRadioSource(this.station);
 
@@ -88,6 +91,7 @@ class InternetRadioSource extends PlayableSource {
   String get key => 'radio:${station.uuid}';
 }
 
+/// FM frequency played via hardware or stream fallback.
 class FmSource extends PlayableSource {
   const FmSource(this.station);
 

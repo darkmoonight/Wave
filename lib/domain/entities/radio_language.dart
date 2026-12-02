@@ -1,3 +1,4 @@
+/// Language with its radio station count.
 class RadioLanguage {
   const RadioLanguage({
     required this.name,

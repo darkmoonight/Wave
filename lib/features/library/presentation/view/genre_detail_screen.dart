@@ -6,6 +6,7 @@ import 'package:wave/features/library/presentation/widgets/track_collection_scre
 import 'package:wave/i18n/display_names.dart';
 import 'package:wave/domain/entities/genre_bucket.dart';
 
+/// Tracks of one genre.
 class GenreDetailScreen extends ConsumerWidget {
   const GenreDetailScreen({super.key, required this.genre});
 

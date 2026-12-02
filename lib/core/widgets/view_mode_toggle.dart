@@ -1,8 +1,10 @@
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Library layout: list or grid.
 enum LibraryViewMode { list, grid }
 
+/// Icon button that switches between [LibraryViewMode]s.
 class ViewModeToggle extends StatelessWidget {
   const ViewModeToggle({
     super.key,

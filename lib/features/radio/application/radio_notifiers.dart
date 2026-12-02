@@ -26,6 +26,7 @@ final radioNearbyProvider = FutureProvider<List<RadioStation>>((ref) {
   return repo.byCountry(code);
 });
 
+/// Countries with stations, most stations first.
 final radioCountriesProvider = FutureProvider.autoDispose<List<RadioCountry>>((
   ref,
 ) async {
@@ -35,6 +36,7 @@ final radioCountriesProvider = FutureProvider.autoDispose<List<RadioCountry>>((
     ..sort((a, b) => b.stationCount.compareTo(a.stationCount));
 });
 
+/// Languages with stations, most stations first.
 final radioLanguagesProvider = FutureProvider.autoDispose<List<RadioLanguage>>((
   ref,
 ) async {
@@ -44,6 +46,7 @@ final radioLanguagesProvider = FutureProvider.autoDispose<List<RadioLanguage>>((
     ..sort((a, b) => b.stationCount.compareTo(a.stationCount));
 });
 
+/// Tags with stations, most stations first.
 final radioTagsProvider = FutureProvider.autoDispose<List<RadioTag>>((
   ref,
 ) async {
@@ -53,10 +56,12 @@ final radioTagsProvider = FutureProvider.autoDispose<List<RadioTag>>((
     ..sort((a, b) => b.stationCount.compareTo(a.stationCount));
 });
 
+/// Favorite radio stations.
 final radioFavoritesProvider = FutureProvider<List<RadioStation>>(
   (ref) => ref.watch(radioRepositoryProvider).favorites(),
 );
 
+/// Recently played radio stations.
 final radioHistoryProvider = FutureProvider<List<RadioStation>>(
   (ref) => ref.watch(radioRepositoryProvider).history(),
 );
@@ -67,24 +72,28 @@ final radioFavoriteIdsProvider = Provider<Set<String>>((ref) {
   return {for (final s in favs) s.uuid};
 });
 
+/// Stations for a country code; cached briefly.
 final radioByCountryProvider = FutureProvider.autoDispose
     .family<List<RadioStation>, String>((ref, code) {
       ref.cacheFor(const Duration(seconds: 60));
       return ref.watch(radioRepositoryProvider).byCountry(code);
     });
 
+/// Stations for a language; cached briefly.
 final radioByLanguageProvider = FutureProvider.autoDispose
     .family<List<RadioStation>, String>((ref, language) {
       ref.cacheFor(const Duration(seconds: 60));
       return ref.watch(radioRepositoryProvider).byLanguage(language);
     });
 
+/// Stations for a tag; cached briefly.
 final radioByTagProvider = FutureProvider.autoDispose
     .family<List<RadioStation>, String>((ref, tag) {
       ref.cacheFor(const Duration(seconds: 60));
       return ref.watch(radioRepositoryProvider).byTag(tag);
     });
 
+/// Station search by name; empty for a blank query.
 final radioSearchProvider = FutureProvider.autoDispose
     .family<List<RadioStation>, String>((ref, query) {
       if (query.trim().isEmpty) return const <RadioStation>[];
@@ -125,4 +134,5 @@ class RadioActions {
   }
 }
 
+/// Provider for [RadioActions].
 final radioActionsProvider = Provider<RadioActions>(RadioActions.new);

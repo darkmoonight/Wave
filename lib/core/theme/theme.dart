@@ -5,7 +5,10 @@ import 'package:wave/core/constants/app_constants.dart';
 import 'package:wave/core/theme/app_font.dart';
 import 'package:wave/core/theme/color_palette.dart';
 
+/// Stock light [ThemeData] used as the base for app themes.
 final ThemeData baseLight = ThemeData.light();
+
+/// Stock dark [ThemeData] used as the base for app themes.
 final ThemeData baseDark = ThemeData.dark();
 
 const _noSplashFactory = NoSplash.splashFactory;
@@ -16,8 +19,10 @@ ButtonStyle _noSplashButtonStyle() => const ButtonStyle(
   overlayColor: _transparentOverlay,
 );
 
+/// Pure black background used by the AMOLED theme.
 const Color oledColor = Colors.black;
 
+/// Builds the light theme from a seed [color] or a dynamic [colorScheme].
 ThemeData lightTheme(
   Color? color,
   ColorScheme? colorScheme,
@@ -32,6 +37,7 @@ ThemeData lightTheme(
   appFont: appFont,
 );
 
+/// Builds the dark theme from a seed [color] or a dynamic [colorScheme].
 ThemeData darkTheme(
   Color? color,
   ColorScheme? colorScheme,
@@ -219,8 +225,10 @@ InputDecorationTheme _buildInputDecorationTheme(ThemeData baseTheme) =>
       ),
     );
 
+/// Resolved light/dark [ThemeData] pair.
 typedef AppThemes = ({ThemeData light, ThemeData dark});
 
+/// Picks dynamic, palette, or default colors and builds the light/dark [AppThemes].
 AppThemes resolveAppThemes({
   required bool materialColor,
   required bool amoledTheme,

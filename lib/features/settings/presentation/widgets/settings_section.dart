@@ -6,6 +6,7 @@ import 'package:wave/core/utils/responsive_utils.dart';
 import 'package:wave/features/settings/presentation/widgets/settings_card_shape.dart';
 import 'package:wave/i18n/tr.dart';
 
+/// Titled group of settings tiles.
 class SettingsSection extends ConsumerWidget {
   const SettingsSection({
     super.key,

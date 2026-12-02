@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wave/core/theme/theme_text.dart';
 import 'package:wave/core/widgets/app_back_button.dart';
 
+/// App bar for secondary settings pages.
 class SettingsSecondaryAppBar extends StatelessWidget
     implements PreferredSizeWidget {
   /// Creates a [SettingsSecondaryAppBar].

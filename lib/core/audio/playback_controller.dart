@@ -20,6 +20,7 @@ import 'package:wave/domain/entities/playable_source.dart';
 export 'package:wave/core/audio/playback_engine.dart' show PlaybackPosition;
 export 'package:wave/core/audio/playback_state.dart';
 
+/// Owns playback: queue, shuffle/repeat, sleep timer, and engine routing; exposes [PlaybackUiState].
 class PlaybackController extends Notifier<PlaybackUiState> {
   StreamSubscription<EngineState>? _engineSub;
   StreamSubscription<void>? _advanceSub;
@@ -350,6 +351,7 @@ class PlaybackController extends Notifier<PlaybackUiState> {
   }
 }
 
+/// Provider for [PlaybackController] and its [PlaybackUiState].
 final playbackControllerProvider =
     NotifierProvider<PlaybackController, PlaybackUiState>(
       PlaybackController.new,
@@ -360,6 +362,7 @@ final currentSourceKeyProvider = Provider<String?>((ref) {
   return ref.watch(playbackControllerProvider.select((s) => s.source?.key));
 });
 
+/// Whether audio is currently playing; rebuilds only when that flag flips.
 final isPlayingProvider = Provider<bool>((ref) {
   return ref.watch(playbackControllerProvider.select((s) => s.isPlaying));
 });

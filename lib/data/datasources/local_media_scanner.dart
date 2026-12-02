@@ -11,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:wave/core/utils/debug_log.dart';
 import 'package:wave/domain/entities/scan_progress.dart';
 
+/// Tags and file info extracted from one audio file during a scan.
 class ScannedTrack {
   const ScannedTrack({
     required this.trackId,
@@ -137,6 +138,7 @@ ScannedTrack? scanFileSync(
   );
 }
 
+/// Walks library folders and extracts track metadata and artwork.
 class LocalMediaScanner {
   Stream<ScanProgress> scanFolders(
     List<String> folders, {

@@ -5,6 +5,7 @@ import 'package:wave/core/widgets/artwork_image.dart';
 import 'package:wave/domain/entities/artist.dart';
 import 'package:wave/i18n/display_names.dart';
 
+/// List row for an artist with avatar and counts.
 class ArtistTile extends StatelessWidget {
   const ArtistTile({
     super.key,

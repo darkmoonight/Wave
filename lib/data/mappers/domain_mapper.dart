@@ -6,6 +6,7 @@ import 'package:wave/domain/entities/playlist.dart';
 import 'package:wave/domain/entities/radio_station.dart';
 import 'package:wave/domain/entities/track.dart';
 
+/// Converts between Isar models in `db.dart` and domain entities.
 abstract final class DomainMapper {
   static AppSettings settingsToDomain(Settings s) => AppSettings(
     onboard: s.onboard,

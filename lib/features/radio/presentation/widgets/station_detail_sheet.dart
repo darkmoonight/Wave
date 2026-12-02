@@ -27,6 +27,7 @@ Future<void> showStationDetailSheet(
   child: StationDetailSheet(station: station, queue: queue),
 );
 
+/// Sheet with station details, favorite toggle, and play action.
 class StationDetailSheet extends ConsumerWidget {
   const StationDetailSheet({
     super.key,

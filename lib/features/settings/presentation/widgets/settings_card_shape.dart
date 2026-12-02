@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:wave/core/constants/app_constants.dart';
 
+/// Card shape and divider colors for grouped settings cards.
 abstract final class SettingsCardShape {
   static ShapeBorder? cardShape({
     required bool amoledTheme,

@@ -19,6 +19,7 @@ import 'package:wave/data/repositories/radio_repository.dart';
 import 'package:wave/data/repositories/settings_repository.dart';
 import 'package:wave/data/repositories/stream_fm_repository.dart';
 
+/// Radio Browser API client built on the shared [dioProvider]; closed on dispose.
 final radioBrowserApiProvider = Provider<RadioBrowserApi>((ref) {
   final api = RadioBrowserApi(dio: ref.watch(dioProvider));
   ref.onDispose(api.close);
@@ -36,6 +37,7 @@ final audiusDioProvider = Provider<Dio>((ref) {
   return dio;
 });
 
+/// Registry of online music backends (currently Audius); backs `musicCatalogRepositoryProvider`.
 final musicProviderRegistryProvider = Provider<MusicProviderRegistry>((ref) {
   final registry = MusicProviderRegistry(
     providers: [AudiusProvider(dio: ref.watch(audiusDioProvider))],
@@ -44,6 +46,7 @@ final musicProviderRegistryProvider = Provider<MusicProviderRegistry>((ref) {
   return registry;
 });
 
+/// Scanner that indexes audio files from the configured library folders.
 final localMediaScannerProvider = Provider<LocalMediaScanner>(
   (ref) => LocalMediaScanner(),
 );

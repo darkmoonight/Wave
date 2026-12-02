@@ -16,6 +16,7 @@ import 'package:wave/features/settings/presentation/widgets/settings_switch_tile
 import 'package:wave/features/settings/presentation/widgets/settings_tile.dart';
 import 'package:wave/i18n/tr.dart';
 
+/// Settings section for radio filters and FM options.
 class SettingsRadioFmSection extends ConsumerWidget {
   const SettingsRadioFmSection({super.key});
 

@@ -4,6 +4,7 @@ import 'package:wave/core/widgets/shimmer.dart';
 import 'package:wave/core/widgets/shimmer_bone.dart';
 import 'package:wave/features/settings/presentation/widgets/settings_card_shape.dart';
 
+/// Shimmer placeholder while the license page loads.
 class AppLicensePageShimmer extends StatelessWidget {
   /// Creates a [AppLicensePageShimmer].
   const AppLicensePageShimmer({super.key});

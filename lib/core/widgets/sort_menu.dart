@@ -2,8 +2,10 @@ import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wave/i18n/tr.dart';
 
+/// Fields a list can be sorted by.
 enum SortField { title, artist, album, dateAdded, duration, playCount }
 
+/// Sort [field] plus direction; encoded into settings as a string.
 class SortOption {
   const SortOption({required this.field, this.ascending = true});
 
@@ -25,6 +27,7 @@ class SortOption {
   };
 }
 
+/// Shows a sort picker for [fields]; resolves to the new option or null if dismissed.
 Future<SortOption?> showSortMenu({
   required BuildContext context,
   required SortOption current,

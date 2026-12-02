@@ -168,6 +168,7 @@ class FmTunerNotifier extends Notifier<FmTunerState> {
   }
 }
 
+/// Provider for [FmTunerNotifier]; disposed when the FM screen closes.
 final fmTunerProvider =
     NotifierProvider.autoDispose<FmTunerNotifier, FmTunerState>(
       FmTunerNotifier.new,

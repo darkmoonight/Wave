@@ -12,6 +12,7 @@ import 'package:wave/features/settings/presentation/widgets/settings_section.dar
 import 'package:wave/features/settings/presentation/widgets/settings_tile.dart';
 import 'package:wave/i18n/tr.dart';
 
+/// Settings section for clearing history and the library index, and resetting onboarding.
 class SettingsDataSection extends ConsumerWidget {
   const SettingsDataSection({super.key});
 

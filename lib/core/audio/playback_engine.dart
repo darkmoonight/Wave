@@ -16,6 +16,7 @@ enum EngineError {
   final String messageKey;
 }
 
+/// Snapshot of the playback engine: status, position, duration, ICY title, and error.
 class EngineState {
   const EngineState({
     this.status = EngineStatus.idle,

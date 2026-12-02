@@ -11,6 +11,7 @@ import 'package:wave/features/settings/presentation/widgets/settings_section.dar
 import 'package:wave/features/settings/presentation/widgets/settings_tile.dart';
 import 'package:wave/i18n/tr.dart';
 
+/// Settings section for library folders, exclusions, rescans, sorting, and minimum track length.
 class SettingsLibrarySection extends ConsumerWidget {
   const SettingsLibrarySection({super.key});
 

@@ -10,6 +10,7 @@ import 'package:wave/features/library/application/library_notifiers.dart';
 import 'package:wave/features/library/presentation/widgets/track_collection_screen.dart';
 import 'package:wave/i18n/tr.dart';
 
+/// Playlist detail with track management.
 class PlaylistDetailScreen extends ConsumerWidget {
   const PlaylistDetailScreen({super.key, required this.playlistId});
 

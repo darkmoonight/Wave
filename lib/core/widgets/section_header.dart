@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wave/core/constants/app_constants.dart';
 import 'package:wave/i18n/tr.dart';
 
+/// Section title row with an optional "see all" action.
 class SectionHeader extends StatelessWidget {
   const SectionHeader({
     super.key,

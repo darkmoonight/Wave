@@ -3,6 +3,7 @@ import 'package:wave/domain/entities/radio_station.dart';
 
 part 'radio_browser_api.g.dart';
 
+/// Radio Browser mirror server from the server list endpoint.
 @JsonSerializable(createToJson: false)
 class RadioBrowserServerDto {
   RadioBrowserServerDto({this.name, this.ip});
@@ -14,6 +15,7 @@ class RadioBrowserServerDto {
       _$RadioBrowserServerDtoFromJson(json);
 }
 
+/// Radio Browser station as returned by the API.
 @JsonSerializable(createToJson: false)
 class RadioStationDto {
   RadioStationDto({
@@ -83,6 +85,7 @@ class RadioStationDto {
   bool get isOk => lastcheckok == null || lastcheckok == 1;
 }
 
+/// Radio Browser country with its station count.
 @JsonSerializable(createToJson: false)
 class RadioCountryDto {
   RadioCountryDto({this.name, this.iso_3166_1, this.stationcount});
@@ -96,6 +99,7 @@ class RadioCountryDto {
       _$RadioCountryDtoFromJson(json);
 }
 
+/// Radio Browser language with its station count.
 @JsonSerializable(createToJson: false)
 class RadioLanguageDto {
   RadioLanguageDto({this.name, this.iso_639, this.stationcount});
@@ -109,6 +113,7 @@ class RadioLanguageDto {
       _$RadioLanguageDtoFromJson(json);
 }
 
+/// Radio Browser tag with its station count.
 @JsonSerializable(createToJson: false)
 class RadioTagDto {
   RadioTagDto({this.name, this.stationcount});
@@ -120,6 +125,7 @@ class RadioTagDto {
       _$RadioTagDtoFromJson(json);
 }
 
+/// Response from registering a station click with Radio Browser.
 @JsonSerializable(createToJson: false)
 class RadioClickDto {
   RadioClickDto({this.ok, this.url});

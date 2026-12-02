@@ -2,6 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'radio_station.freezed.dart';
 
+/// Internet radio station from Radio Browser or added by the user.
 @freezed
 abstract class RadioStation with _$RadioStation {
   const factory RadioStation({

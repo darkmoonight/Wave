@@ -10,6 +10,7 @@ import 'package:wave/domain/entities/radio_station.dart';
 import 'package:wave/domain/entities/radio_tag.dart';
 import 'package:wave/domain/repositories/radio_repository.dart';
 
+/// [RadioRepository] backed by Radio Browser, with favorites and history in Isar.
 class RadioBrowserRepository implements RadioRepository {
   RadioBrowserRepository(this._isar, this._api, {this._settings});
 

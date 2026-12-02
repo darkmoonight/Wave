@@ -6,6 +6,7 @@ import 'package:wave/features/radio/application/radio_notifiers.dart';
 import 'package:wave/features/radio/presentation/view/station_list_screen.dart';
 import 'package:wave/features/radio/presentation/widgets/radio_browse_list.dart';
 
+/// List of languages; opens stations for the chosen language.
 class RadioLanguagesList extends ConsumerWidget {
   const RadioLanguagesList({super.key});
 

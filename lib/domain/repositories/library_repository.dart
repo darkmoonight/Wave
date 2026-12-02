@@ -6,6 +6,7 @@ import 'package:wave/domain/entities/playlist.dart';
 import 'package:wave/domain/entities/scan_progress.dart';
 import 'package:wave/domain/entities/track.dart';
 
+/// Local library queries, playlists, favorites, and folder scanning.
 abstract interface class LibraryRepository {
   Future<List<Track>> getTracks();
   Future<List<Album>> getAlbums();

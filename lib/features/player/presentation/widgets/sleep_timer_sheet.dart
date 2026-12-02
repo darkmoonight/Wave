@@ -11,12 +11,14 @@ import 'package:wave/core/widgets/modal_sheet_drag_handle.dart';
 import 'package:wave/features/player/application/player_notifiers.dart';
 import 'package:wave/i18n/tr.dart';
 
+/// Shows the sleep timer picker.
 Future<void> showSleepTimerSheet(BuildContext context) =>
     NavigationHelper.showModalSheet<void>(
       context: context,
       child: const SleepTimerSheet(),
     );
 
+/// Sheet for starting or cancelling the sleep timer.
 class SleepTimerSheet extends ConsumerWidget {
   const SleepTimerSheet({super.key});
 

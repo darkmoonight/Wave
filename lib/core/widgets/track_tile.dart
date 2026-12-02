@@ -6,6 +6,7 @@ import 'package:wave/core/widgets/now_playing_indicator.dart';
 import 'package:wave/domain/entities/track.dart';
 import 'package:wave/i18n/tr.dart';
 
+/// List row for a track with artwork, metadata, and a now-playing indicator.
 class TrackTile extends StatelessWidget {
   const TrackTile({
     super.key,

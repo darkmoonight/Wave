@@ -15,6 +15,7 @@ typedef PlaybackSettings = ({
   bool gapless,
 });
 
+/// Projects [AppSettings] onto the [PlaybackSettings] fields the engine cares about.
 PlaybackSettings selectPlaybackSettings(AppSettings s) => (
   speed: s.playbackSpeed,
   skipSilence: s.skipSilence,

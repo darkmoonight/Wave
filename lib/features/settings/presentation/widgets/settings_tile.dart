@@ -5,6 +5,7 @@ import 'package:wave/core/theme/theme_text.dart';
 import 'package:wave/core/utils/responsive_utils.dart';
 import 'package:wave/i18n/tr.dart';
 
+/// Standard settings row with icon, title, and subtitle.
 class SettingsTile extends StatelessWidget {
   final Widget leading;
   final String? title;

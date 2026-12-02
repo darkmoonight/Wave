@@ -10,6 +10,7 @@ import 'package:wave/features/radio/application/radio_notifiers.dart';
 import 'package:wave/features/radio/presentation/view/station_list_screen.dart';
 import 'package:wave/features/radio/presentation/widgets/radio_browse_list.dart';
 
+/// List of countries; opens stations for the chosen country.
 class RadioCountriesList extends ConsumerWidget {
   const RadioCountriesList({super.key});
 

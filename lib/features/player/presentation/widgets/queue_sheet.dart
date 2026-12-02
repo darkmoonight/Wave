@@ -13,6 +13,7 @@ import 'package:wave/core/widgets/now_playing_indicator.dart';
 import 'package:wave/domain/entities/playable_source.dart';
 import 'package:wave/i18n/tr.dart';
 
+/// Shows the current playback queue.
 Future<void> showQueueSheet(BuildContext context) =>
     NavigationHelper.showModalSheet<void>(
       context: context,

@@ -3,6 +3,7 @@ import 'package:wave/domain/entities/album.dart';
 import 'package:wave/domain/entities/track.dart';
 import 'package:wave/domain/repositories/music_catalog_repository.dart';
 
+/// Looks up [MusicProvider]s by id and forwards catalog calls to them.
 class MusicProviderRegistry implements MusicCatalogRepository {
   MusicProviderRegistry({required this._providers});
 

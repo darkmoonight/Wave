@@ -58,11 +58,13 @@ sealed class HistoryItem {
   const HistoryItem();
 }
 
+/// Section header row in the flattened history list.
 class HistoryHeaderItem extends HistoryItem {
   const HistoryHeaderItem(this.titleKey);
   final String titleKey;
 }
 
+/// History entry row with an optional trailing label.
 class HistoryRowItem extends HistoryItem {
   const HistoryRowItem(this.row, {this.trailing});
   final HistoryEntry row;

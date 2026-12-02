@@ -24,6 +24,7 @@ abstract interface class MusicProvider {
   Future<Uri> resolveStreamUrl(Track track);
 }
 
+/// Catalog access across [MusicProvider]s, addressed by provider id.
 abstract interface class MusicCatalogRepository {
   List<MusicProvider> get providers;
   MusicProvider? providerById(String id);

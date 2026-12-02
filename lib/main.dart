@@ -14,6 +14,7 @@ import 'package:wave/core/network/validating_image_cache.dart';
 import 'package:wave/core/utils/debug_log.dart';
 import 'package:wave/data/mappers/domain_mapper.dart';
 
+/// Entry point: installs global error hooks, bootstraps dependencies, and runs [WaveApp].
 void main() {
   unawaited(
     runZonedGuarded(

@@ -33,6 +33,7 @@ Future<FmStation?> showBindStreamSheet(
   ),
 );
 
+/// Sheet for binding an internet radio stream to an FM frequency.
 class BindStreamSheet extends ConsumerStatefulWidget {
   const BindStreamSheet({
     super.key,

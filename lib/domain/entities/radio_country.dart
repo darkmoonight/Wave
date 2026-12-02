@@ -1,3 +1,4 @@
+/// Country with its radio station count.
 class RadioCountry {
   const RadioCountry({
     required this.name,

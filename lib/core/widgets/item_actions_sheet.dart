@@ -5,6 +5,7 @@ import 'package:wave/core/widgets/artwork_image.dart';
 import 'package:wave/core/widgets/modal_sheet_drag_handle.dart';
 import 'package:wave/core/utils/responsive_utils.dart';
 
+/// One action row in [showItemActionsSheet].
 class ActionTile {
   const ActionTile({
     required this.icon,
@@ -19,6 +20,7 @@ class ActionTile {
   final bool isDestructive;
 }
 
+/// Shows a modal sheet with a header for the item and a list of [actions].
 Future<void> showItemActionsSheet({
   required BuildContext context,
   required String title,

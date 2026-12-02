@@ -10,6 +10,7 @@ import 'package:wave/features/library/presentation/widgets/library_tabs.dart';
 import 'package:wave/features/library/presentation/widgets/scan_banner.dart';
 import 'package:wave/i18n/tr.dart';
 
+/// Tabs of the library screen; [labelKey] is an i18n key.
 enum LibrarySegment {
   overview('overview'),
   tracks('tracks'),

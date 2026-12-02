@@ -1,3 +1,4 @@
+/// Genre name with its track count.
 class GenreBucket {
   const GenreBucket({required this.name, required this.trackCount});
 

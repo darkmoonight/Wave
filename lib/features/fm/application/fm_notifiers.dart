@@ -40,10 +40,12 @@ class FmBand {
 String formatFmMhz(int khz) =>
     (khz / 1000).toStringAsFixed(khz % 100 == 0 ? 1 : 2);
 
+/// Whether FM uses hardware, a stream fallback, or is unsupported.
 final fmCapabilityProvider = FutureProvider<FmCapability>(
   (ref) => ref.watch(fmRepositoryProvider).capability(),
 );
 
+/// Saved FM presets.
 final fmPresetsProvider = FutureProvider<List<FmStation>>(
   (ref) => ref.watch(fmRepositoryProvider).presets(),
 );

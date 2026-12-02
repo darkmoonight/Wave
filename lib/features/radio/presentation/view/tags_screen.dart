@@ -6,6 +6,7 @@ import 'package:wave/features/radio/application/radio_notifiers.dart';
 import 'package:wave/features/radio/presentation/view/station_list_screen.dart';
 import 'package:wave/features/radio/presentation/widgets/radio_browse_list.dart';
 
+/// List of tags; opens stations for the chosen tag.
 class RadioTagsList extends ConsumerWidget {
   const RadioTagsList({super.key});
 

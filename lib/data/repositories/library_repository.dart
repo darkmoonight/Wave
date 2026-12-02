@@ -13,6 +13,7 @@ import 'package:wave/domain/entities/track.dart';
 import 'package:wave/domain/repositories/library_repository.dart';
 import 'package:wave/domain/entities/unknown_labels.dart';
 
+/// Isar-backed [LibraryRepository]; scans through [LocalMediaScanner].
 class IsarLibraryRepository implements LibraryRepository {
   IsarLibraryRepository(this._isar, {required LocalMediaScanner scanner})
     : _scanService = LibraryScanService(_isar, scanner);

@@ -6,6 +6,7 @@ import 'package:wave/features/library/presentation/widgets/track_collection_scre
 import 'package:wave/i18n/tr.dart';
 import 'package:wave/i18n/display_names.dart';
 
+/// Album detail with its track list and play actions.
 class AlbumDetailScreen extends ConsumerWidget {
   const AlbumDetailScreen({super.key, required this.albumId});
 

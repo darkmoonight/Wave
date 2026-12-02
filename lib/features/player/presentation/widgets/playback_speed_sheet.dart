@@ -8,15 +8,18 @@ import 'package:wave/core/utils/responsive_utils.dart';
 import 'package:wave/core/widgets/modal_sheet_drag_handle.dart';
 import 'package:wave/i18n/tr.dart';
 
+/// Shows the playback speed picker.
 Future<void> showPlaybackSpeedSheet(BuildContext context) =>
     NavigationHelper.showModalSheet<void>(
       context: context,
       child: const PlaybackSpeedSheet(),
     );
 
+/// Formats [speed] as a label such as `1.5x`.
 String formatSpeed(double speed) =>
     '${speed.toStringAsFixed(speed * 100 % 10 == 0 ? 1 : 2)}x';
 
+/// Sheet for choosing the playback speed.
 class PlaybackSpeedSheet extends ConsumerWidget {
   const PlaybackSpeedSheet({super.key});
 

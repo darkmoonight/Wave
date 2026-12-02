@@ -33,6 +33,7 @@ void _closeNowPlaying(BuildContext context) {
   }
 }
 
+/// Full-screen player with artwork, controls, and queue access.
 class NowPlayingScreen extends ConsumerWidget {
   const NowPlayingScreen({super.key});
 

@@ -22,6 +22,7 @@ final onlineGenresProvider = Provider.autoDispose.family<List<String>, String>((
       const [];
 });
 
+/// Trending tracks for a provider id; cached briefly.
 final onlineTrendingProvider = FutureProvider.autoDispose
     .family<List<Track>, String>((ref, providerId) {
       ref.cacheFor(const Duration(seconds: 60));
@@ -36,6 +37,7 @@ final onlineGenreTrendingProvider = FutureProvider.autoDispose
           .trending(key.providerId, genre: key.genre),
     );
 
+/// Albums / playlists for a provider id; cached briefly.
 final onlineAlbumsProvider = FutureProvider.autoDispose
     .family<List<Album>, String>((ref, providerId) {
       ref.cacheFor(const Duration(seconds: 60));

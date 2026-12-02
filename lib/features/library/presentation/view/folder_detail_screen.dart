@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 import 'package:wave/features/library/application/library_notifiers.dart';
 import 'package:wave/features/library/presentation/widgets/track_collection_screen.dart';
 
+/// Tracks stored under one library folder.
 class FolderDetailScreen extends ConsumerWidget {
   const FolderDetailScreen({super.key, required this.path});
 

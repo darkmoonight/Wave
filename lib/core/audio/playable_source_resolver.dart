@@ -84,6 +84,7 @@ class PlayableSourceResolver {
   }
 }
 
+/// Provider for [PlayableSourceResolver].
 final playableSourceResolverProvider = Provider<PlayableSourceResolver>(
   PlayableSourceResolver.new,
 );

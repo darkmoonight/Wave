@@ -9,6 +9,7 @@ import 'package:wave/features/settings/presentation/widgets/settings_switch_tile
 import 'package:wave/features/settings/presentation/widgets/settings_tile.dart';
 import 'package:wave/i18n/tr.dart';
 
+/// Settings section for gapless, crossfade, speed, and silence skipping.
 class SettingsPlaybackSection extends ConsumerWidget {
   const SettingsPlaybackSection({super.key});
 
